@@ -91,6 +91,6 @@ export const type = {
 export type TypeVariant = keyof typeof type;
 
 export const space = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32, 7: 48 } as const;
-export const size = { tapMin: 48, button: 56, buttonMd: 48, chip: 44, row: 64, rowPlate: 72, mic: 88, micLg: 120, header: 56, maxContent: 560 } as const;
+export const size = { tapMin: 48, button: 56, buttonMd: 48, chip: 44, row: 64, rowPlate: 72, mic: 88, micDock: 60, dockButton: 52, micLg: 120, tabBar: 56, header: 56, maxContent: 560 } as const;
 export const radius = { sm: 6, md: 10, lg: 16, full: 999, plate: 4, tag: 8 } as const;
 export const motion = { press: 100, fast: 160, base: 220, slow: 320 } as const;

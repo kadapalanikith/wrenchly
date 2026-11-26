@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Bell, CircleCheck, Clock, IndianRupee, Package, Wrench, type LucideIcon } from 'lucide-react-native';
+import { Bell, CircleCheck, Clock, IndianRupee, Package, Settings, Wrench, type LucideIcon } from 'lucide-react-native';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { JobTag } from '@/components/domain';
-import { NewJobActions } from '@/components/MicFab';
+import { ActionDock } from '@/components/MicFab';
+import { IconButton } from '@/components/ui/Buttons';
 import { Card } from '@/components/ui/Screen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/Feedback';
 import { Text } from '@/components/ui/Text';
@@ -64,14 +65,19 @@ function OwnerHome() {
   const d = q.data;
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bgApp }}>
-      <ScrollView contentContainerStyle={{ padding: space[4], gap: space[5] }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); }} colors={[colors.primary]} />}>
-        <View>
-          <Text variant="title" accessibilityRole="header">
-            {me?.garage?.name}
-          </Text>
-          <Text variant="meta" color="secondary">
-            {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
-          </Text>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space[4], paddingBottom: space[6], gap: space[5] }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); }} colors={[colors.primary]} />}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+              {me?.garage?.name}
+            </Text>
+            <Text variant="meta" color="secondary">
+              {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+            </Text>
+          </View>
+          <IconButton label={me?.user.role === 'owner' ? 'Garage settings' : 'More'} onPress={() => router.push(me?.user.role === 'owner' ? '/garage-settings' : '/more')}>
+            <Settings size={24} color={colors.textSecondary} />
+          </IconButton>
         </View>
         {q.isLoading ? <Loading /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : d ? (
           <>
@@ -135,7 +141,7 @@ function OwnerHome() {
           </>
         ) : null}
       </ScrollView>
-      <NewJobActions />
+      <ActionDock />
     </SafeAreaView>
   );
 }
@@ -153,13 +159,14 @@ function MechanicHome() {
         <FlatList
           data={q.data?.items ?? []}
           keyExtractor={(j) => j.id}
-          contentContainerStyle={{ padding: space[4], gap: space[3] }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: space[4], paddingBottom: space[6], gap: space[3] }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); }} />}
           renderItem={({ item }) => <JobTag job={item} showMoney={can('price:see')} onPress={() => router.push(`/jobs/${item.id}`)} />}
           ListEmptyComponent={<EmptyState icon={Wrench} title="No jobs assigned to you right now" body="New jobs you create are assigned to you." />}
         />
       )}
-      <NewJobActions />
+      <ActionDock />
     </SafeAreaView>
   );
 }

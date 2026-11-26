@@ -6,7 +6,7 @@ import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { JobTag } from '@/components/domain';
-import { NewJobActions } from '@/components/MicFab';
+import { ActionDock } from '@/components/MicFab';
 import { Chip, ChipRow } from '@/components/ui/Chips';
 import { Field } from '@/components/ui/Field';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/Feedback';
@@ -52,13 +52,14 @@ export default function Jobs() {
         <FlatList
           data={query.data?.items ?? []}
           keyExtractor={(j) => j.id}
-          contentContainerStyle={{ paddingHorizontal: space[4], paddingBottom: space[4], gap: space[3] }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingHorizontal: space[4], paddingBottom: space[6], gap: space[3] }}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); }} colors={[colors.primary]} />}
           renderItem={({ item }) => <JobTag job={item} showMoney={can('price:see')} onPress={() => router.push(`/jobs/${item.id}`)} />}
           ListEmptyComponent={<EmptyState icon={Wrench} title={q ? `No jobs match “${q}”` : `No bikes ${TABS.find((t) => t.key === tab)!.label.toLowerCase()}`} />}
         />
       )}
-      <NewJobActions />
+      <ActionDock />
     </SafeAreaView>
   );
 }

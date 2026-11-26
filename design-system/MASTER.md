@@ -54,7 +54,7 @@ Screen-level design lives in [`../design/`](../design/):
 ## 5. Non-negotiable rules (summary)
 
 - Tokens only. No raw hex, font sizes or spacing values in component code. Lint-enforced (see implementation plan).
-- Body text ≥ 16 sp. Tap targets ≥ 48 dp. Primary buttons 56 dp. Mic button 88 dp.
+- Body text ≥ 16 sp. Tap targets ≥ 48 dp. Primary buttons 56 dp (52 dp in the bottom action dock). Dock mic 60 dp; full-screen recorder 120 dp.
 - All text contrast ≥ 4.5:1 and UI boundaries ≥ 3:1, in both themes.
 - Animate only `transform` and `opacity`. Respect the OS "remove animations" setting.
 - AI-extracted values are visually distinct until the user confirms them. Nothing AI-generated is saved without an explicit tap.

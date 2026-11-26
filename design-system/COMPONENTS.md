@@ -64,7 +64,7 @@ Status: everything here is a **specification (proposal)**. Nothing is implemente
 | `TotalsSummary` | Bill totals | Subtotal, discount, CGST/SGST (GST garages only), round-off, **Total** (`money.lg`) | Values come **only from the server**. A skeleton shows while recomputing. |
 | `Money` | Formatted amount | — | `default`, `due` (warning), `void` (strikethrough) |
 | `PaymentMethodPicker` | ChipGroup: Cash / UPI / Card / Other | — | — |
-| **`MicButton`** | Starts voice capture | 88 dp Peacock circle, mic icon, label below ("Speak job") | idle, permission-needed, recording (pulsing ring), disabled (cap reached) |
+| **`ActionDock`** (`components/MicFab.tsx`) | New job + Speak job, fixed above the tab bar | `bgSurface` strip, top divider, New job (52 dp, flex) + 60 dp Peacock mic with "Speak job" label; no shadow | idle, permission-needed, recording (pulsing ring), disabled (cap reached) |
 | **`RecordingPanel`** | Full-screen recorder | Timer, live level bars, language pill, Stop (big), Cancel | see VOICE-FLOW |
 | **`ProcessingSteps`** | Voice progress | 3 steps: Uploaded → Listening → Filling job card, each with a check | per step: pending/active/done/failed |
 | **`ReviewField`** (compound) | One extracted field | `.Label`, `.Value`, `.Provenance` (Heard / Parts list / You entered / Not mentioned), `.Evidence` (quoted transcript snippet, expandable), `.Edit` | heard, matched, edited, missing, lowConfidence |

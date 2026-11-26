@@ -5,6 +5,62 @@
 
 ## Fix log
 
+### 2026-11-27: Home screen action dock and safe-area refinement (UI only)
+
+**Components traced.**
+- `src/app/(tabs)/index.tsx`: `OwnerHome` and `MechanicHome`.
+- `src/app/(tabs)/jobs.tsx`.
+- `src/components/MicFab.tsx`: the action area.
+- `src/app/(tabs)/_layout.tsx`: bottom navigation (expo-router `Tabs`).
+
+Each tab screen is `SafeAreaView(edges=top)` › scroll view › action area, and the tab bar sits below.
+
+**Problems found in the code.**
+
+| # | Problem | Cause |
+|---|---|---|
+| A | Mic too large | 88 dp circle with `elevation: 6` plus a label made an action row about 136 dp tall |
+| B | New job looked oversized | A 56 dp button next to that 136 dp column |
+| C | Action area merged with the dashboard | It had no surface or divider; it was drawn on the same `bgApp` as the content |
+| D | Tab bar could collide with Android system navigation | `tabBarStyle {height: 64, paddingBottom: 8}` hard-coded the height and overrode React Navigation's bottom-inset handling under Android edge-to-edge |
+
+**Changes.**
+- **`ActionDock`** (in `MicFab.tsx`; the `NewJobActions` alias is kept):
+  - A fixed `bgSurface` strip with a top divider, a visibly different surface from `bgApp` in both themes, with no shadow.
+  - **New job** is 52 dp tall and takes the remaining width.
+  - **Speak job** is a 60 dp Peacock circle with a 26 dp mic icon and a 13 sp label. The whole column is one tap target (≥ 60 × 78 dp) with the accessibility label "Speak job".
+- **Tab bar:** height is `56 + insets.bottom` and bottom padding is `max(insets.bottom, 6)`, using `useSafeAreaInsets`, so the tab bar alone owns the system-navigation inset.
+- **Layout regions:** the scroll view is `flex: 1` with `paddingBottom: 32`, and the dock is an in-flow sibling, never an overlay. So Recent activity scrolls fully above the dock, and nothing renders behind it. No bottom inset is applied twice: the screens use the top edge only, the dock none, the tab bar the bottom.
+- **Home header:** garage name, date and a settings button (Garage settings for owners, More for others).
+- **Tokens:** `size.micDock 60`, `size.dockButton 52`, `size.tabBar 56` in `tokens.ts` and `tokens.json`. MASTER, SPACING and COMPONENTS updated to match. The full-screen recorder stays at 120 dp.
+- **Unchanged:** navigation targets (`/jobs/new`, `/voice/record`), dashboard API calls and data, and the backend.
+
+**Vertical budget (calculated; there's no emulator in this environment).** On a 360 × 640 dp phone with 3-button navigation (inset about 48 dp):
+
+| Region | Before | After |
+|---|---|---|
+| Action area | ≈ 136 dp | ≈ 97 dp |
+| Tab bar | 64 dp, inset ignored, overlap possible | 104 dp including the inset, no overlap |
+| Scroll region | ≈ 416 dp, but overlapped by system navigation | ≈ 415 dp, all of it visible |
+
+With gesture navigation (inset about 16–24 dp) the scroll region grows by roughly 25–30 dp.
+
+**Tests.**
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | 0 errors |
+| `expo lint` | 0 problems |
+| `npm test` | 13 pass / 0 fail |
+| `expo export --platform android` | OK (Hermes 7.2 MB) |
+| Backend | Untouched |
+
+**Needs a physical device:**
+- Check the dock and tab bar spacing under both 3-button and gesture navigation.
+- Check the dock separation in dark mode.
+- Check font scaling at 1.3× and 2× on the "Speak job" label.
+- Check the last Recent activity row clears the dock when scrolled to the end.
+
 ### 2026-11-27: Onboarding step 3 showed "You already belong to a garage" (found on a real Android phone)
 
 **Root cause, primary (mobile).**

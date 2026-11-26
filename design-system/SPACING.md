@@ -21,7 +21,8 @@
 | Primary / secondary buttons | **56 dp** tall, full width in action bar |
 | Chips | 44 dp tall visual + hitSlop to 48 dp |
 | List rows | 64 dp min (72 dp with plate) |
-| Mic button | **88 dp** circle (home and job screens); 120 dp on full-screen recorder |
+| Mic button | **60 dp** circle in the bottom action dock (whole control incl. label is the tap target); 120 dp on full-screen recorder |
+| Dock New job button | 52 dp tall, full remaining width |
 | Spacing between adjacent targets | ≥ 8 dp |
 
 ## 3. Screen layout
@@ -40,6 +41,7 @@
        Home  Jobs  Bills  More     bottom tabs (only on top-level screens)
 ```
 
+- **Bottom action dock** (Home, Jobs, My jobs): a fixed `bgSurface` strip with a top divider, an in-flow sibling below the scroll view (never an overlay), above the tab bar. It adds no bottom inset; the tab bar owns the system-navigation inset.
 - **Bottom action bar** holds the screen's one primary action (right or full width) and at most one secondary. It's always above the system navigation inset.
 - Bottom tabs appear only on the 4 root screens. Detail screens hide tabs and show the action bar.
 - Content is **left-aligned**. Centre alignment only for empty states and the recorder.
