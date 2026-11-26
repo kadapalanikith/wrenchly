@@ -51,7 +51,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test src/lib/format.test.ts",
+    "test": "node --test src/lib/format.test.ts src/lib/onboarding.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "private": true

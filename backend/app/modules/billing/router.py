@@ -266,7 +266,7 @@ def _rows(lines) -> str:
 
 
 @public_router.get("/i/{token}", response_class=HTMLResponse)
-def public_invoice(token: str, db: Session = Depends(get_db)):
+def public_invoice(token: str, db: Session = Depends(get_db, scope="function")):
     link = _resolve(db, token, "invoice")
     inv = db.get(Invoice, link.target_id)
     if inv is None or inv.garage_id != link.garage_id:
@@ -287,7 +287,7 @@ def public_invoice(token: str, db: Session = Depends(get_db)):
 
 
 @public_router.get("/e/{token}", response_class=HTMLResponse)
-def public_estimate(token: str, db: Session = Depends(get_db)):
+def public_estimate(token: str, db: Session = Depends(get_db, scope="function")):
     link = _resolve(db, token, "estimate")
     j = db.get(JobCard, link.target_id)
     if j is None or j.garage_id != link.garage_id:

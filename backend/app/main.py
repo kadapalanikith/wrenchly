@@ -57,7 +57,7 @@ def create_app() -> FastAPI:
         return {"ok": True}
 
     @app.get("/readyz", include_in_schema=False)
-    def readyz(db: Session = Depends(get_db)):
+    def readyz(db: Session = Depends(get_db, scope="function")):
         db.execute(text("SELECT 1"))
         return {"ok": True}
 

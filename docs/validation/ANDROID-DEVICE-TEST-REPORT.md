@@ -117,7 +117,13 @@ Use **two phone numbers you control** (owner and mechanic) and **real customer n
 - **Phone-number autofill on the OTP-less login** isn't relevant, but the keyboard type on the 10-digit field should be numeric. Check this.
 - **Dev mode is slower than release.** Judge layout and flow, not raw speed.
 
-## 8. Results summary (to fill in)
+## 8. Issues found on device
+
+| Date | Issue | Status |
+|---|---|---|
+| 2026-11-27 | Onboarding step 3 showed "You already belong to a garage" | Fixed in code. Root cause and tests in IMPLEMENTATION-STATUS (Fix log). **Needs re-test on the phone** (rows 1–3). Your existing garage should now open directly at step 3. |
+
+## 9. Results summary (to fill in)
 
 | Date | Phone model / Android | Expo Go or dev build | Pass | Fail | Blocked | Tester |
 |---|---|---|---|---|---|---|

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
@@ -23,8 +23,7 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
 }
 
 export default function GarageSettings() {
-  const { me } = useSession();
-  const qc = useQueryClient();
+  const { me, refreshSession } = useSession();
   const g = me?.garage;
   const [name, setName] = useState(g?.name ?? '');
   const [city, setCity] = useState(g?.city ?? '');
@@ -33,7 +32,7 @@ export default function GarageSettings() {
   const [mgrRevenue, setMgrRevenue] = useState(!!g?.settings.manager_can_see_revenue);
   const save = useMutation({
     mutationFn: () => api('PATCH', '/garage', { name: name.trim(), city: city.trim(), gstin: gstin.trim() || null, mechanic_can_see_prices: mechPrices, manager_can_see_revenue: mgrRevenue }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
+    onSuccess: () => refreshSession(),
   });
   return (
     <Screen title="Garage settings" actions={<PrimaryButton label="Save changes" style={{ flex: 1 }} loading={save.isPending} onPress={() => save.mutate()} />}>

@@ -1,7 +1,76 @@
 # Implementation Status — MVP build
 
-> Updated: 2026-11-26 · Branch: `feat/mvp-implementation` (based on `design/foundation`)
+> Updated: 2026-11-27 · Branch: `feat/mvp-implementation` (based on `design/foundation`)
 > Everything below marked **verified** was executed in this environment. Items marked **not verified** were written but not run on a device or against a live third-party service.
+
+## Fix log
+
+### 2026-11-27: Onboarding step 3 showed "You already belong to a garage" (found on a real Android phone)
+
+**Root cause, primary (mobile).**
+1. Steps 1–3 sent a single `POST /garages` (create the garage and optionally seed parts) from step 3.
+2. On success, `signIn()` ran `qc.clear()`, then `fetchQuery(['me'])`, then `setSignedIn(true)`. The user was already signed in, so `setSignedIn(true)` changed nothing and nothing re-rendered.
+3. The mounted `me` observer still pointed at the query entry that `clear()` had removed. It never saw the new garage, so the screen stayed on step 3.
+4. The next tap sent `POST /garages` again, and the backend's duplicate guard answered 409.
+
+Reproduced with `@tanstack/query-core` and pinned as a test (`mobile/src/lib/onboarding.test.ts`, "root cause").
+
+**Contributing cause (backend).** `get_db` committed in yield-dependency teardown. With FastAPI's default scope that teardown runs *after* the response is sent. A client that immediately used the new token from `POST /garages` could get 401, because the token-version bump wasn't committed yet. Observed live: `POST /v1/garages 201` was followed by `GET /v1/me 401`.
+
+**Also missing.** There was no persisted onboarding state, so an existing garage couldn't resume at "add parts". Seeding wasn't idempotent, and two concurrent `POST /garages` calls could create two garages.
+
+**Fix.**
+- Mobile `session.tsx`: the `me` query is keyed by a session generation (`['me', n]`). `signIn()` and the new `refreshSession()` fetch the next generation and then set it, so the screen always re-renders with the fresh profile.
+- Mobile `lib/onboarding.ts`: `sessionRoute()` is the single routing rule for the tab gate and onboarding:
+  - no garage → create it;
+  - owner with incomplete onboarding → step 3 only;
+  - completed onboarding, or a mechanic or manager → dashboard.
+- Mobile onboarding screen:
+  - Step 2 **Create garage** creates the garage exactly once, then moves to step 3.
+  - Step 3 **Add these parts** calls `POST /garage/parts-template`. **Skip** calls `PATCH /garage {onboarding_complete:true}`.
+  - A `409 garage.already_set_up` refreshes the session instead of showing an error.
+- Backend:
+  - `garage.settings.onboarding_completed_at` and `parts_template_applied_at` are recorded. `/me` and `/garage` return `garage.onboarding {completed, parts_template_applied}`. Older garages that already have parts or jobs count as completed.
+  - `POST /garage/parts-template` is owner-only and idempotent. It adds only template parts the garage doesn't already have (case-insensitive name match) under a garage row lock, and never modifies existing parts.
+  - `POST /garages` locks the user row, so concurrent calls can't create duplicates.
+  - All `get_db` dependencies use `scope="function"`, which commits before the response is sent.
+- No data was deleted, no reset was run, and no schema migration was needed.
+
+**Regression tests (all passing):**
+- Backend `tests/test_onboarding.py`, 10 tests:
+  - a new user creates a garage;
+  - the exact bug flow (stale retry returns 409, no duplicate, step 3 completes);
+  - session recovery when the create response was lost;
+  - repeated seeding is idempotent and keeps owner edits;
+  - seeding during creation followed by a repeat;
+  - Skip;
+  - a returning owner with completed onboarding;
+  - an older garage that already has parts;
+  - a mechanic reopening onboarding (409/403, no garage created);
+  - cross-garage isolation of seeded parts.
+- Backend `tests/test_commit_before_response.py`: every route's DB session is function-scoped.
+- Mobile `src/lib/onboarding.test.ts`, 7 tests: routing for a new user, a pending owner, completed onboarding, skipped parts, mechanic and manager, signed-out and loading; plus the root-cause reproduction and the fix pattern.
+
+**Results.**
+
+| Check | Result |
+|---|---|
+| `pytest` | 41 passed |
+| `ruff` | clean |
+| Mobile `tsc` | 0 errors |
+| `expo lint` | 0 problems |
+| Mobile `npm test` | 13 pass |
+| `expo export --platform android` | OK |
+| `scripts/verify_onboarding_flow.py` over `http://192.168.1.3:8000` (replays the fixed client's exact call sequence) | ONBOARDING FLOW OK |
+| `scripts/smoke_e2e.py` over the LAN IP | SMOKE OK |
+| Race probe: 20 × create garage then immediate `/me` | 20/20 saw the new garage (before the fix: 401 observed) |
+
+**Not yet verified:** the fixed screens haven't been tapped through on the phone. There's no device or browser automation here. **Re-test on the Android phone before calling this closed** (steps in `docs/validation/ANDROID-DEVICE-TEST-REPORT.md` §5, rows 1–3). The garage created during the phone test still exists with 0 parts and onboarding incomplete. Signing in as that owner should now open step 3 directly, and **Add these parts** or **Skip** should land on the dashboard.
+
+**API additions (proposed for `docs/05-api-spec.md`):**
+- `POST /garage/parts-template`.
+- `PATCH /garage {onboarding_complete: true}`.
+- `garage.onboarding` in the `/me` and `/garage` responses.
 
 ## A. What was completed
 

@@ -12,9 +12,9 @@ from app.core.errors import AppError, forbidden, not_found
 from app.core.security import hash_password
 from app.lib.audit import audit
 from app.lib.normalize import normalize_phone
-from app.models import Garage, Part, User
+from app.models import Garage, User
 from app.modules.auth.router import garage_out, issue_tokens, user_out
-from app.modules.inventory.templates import TWO_WHEELER_BASIC
+from app.modules.garages.onboarding import apply_parts_template, complete_onboarding, onboarding_state
 
 router = APIRouter(tags=["garage"])
 
@@ -64,15 +64,27 @@ class GaragePatch(BaseModel):
     voice_language: Literal["en", "te", "ta", "hi"] | None = None
     mechanic_can_see_prices: bool | None = None
     manager_can_see_revenue: bool | None = None
+    onboarding_complete: Literal[True] | None = None  # "Skip" on the parts step
 
     _g = field_validator("gstin")(GarageIn._gstin.__func__)
+
+
+class PartsTemplateIn(BaseModel):
+    template: Literal["2w_basic"] = "2w_basic"
+
+
+def garage_with_onboarding(ctx: Ctx, g: Garage) -> dict:
+    return {**garage_out(g), "onboarding": onboarding_state(ctx.db, g)}
 
 
 @router.post("/garages", status_code=201)
 def create_garage(body: GarageIn, ctx: Ctx = Depends(current_user)):
     db, user = ctx.db, ctx.user
+    # Lock the user row so two concurrent requests (double tap, retry) can't create two garages.
+    db.refresh(user, with_for_update=True)
     if user.garage_id is not None:
-        raise AppError(409, "garage.already_set_up", "You already belong to a garage")
+        raise AppError(409, "garage.already_set_up", "You already belong to a garage",
+                       "Your garage is already set up. Refresh your session to continue.")
     g = Garage(
         name=body.name.strip(), city=body.city.strip(), address_line=body.address_line,
         phone=normalize_phone(body.phone) if body.phone else user.phone, gstin=body.gstin,
@@ -85,10 +97,8 @@ def create_garage(body: GarageIn, ctx: Ctx = Depends(current_user)):
     user.garage_id, user.role = g.id, "owner"
     user.token_version += 1  # old tokens carry no garage
     db.flush()
-    if body.seed_parts_template == "2w_basic":
-        for name, unit, price, aliases in TWO_WHEELER_BASIC:
-            p = Part(garage_id=g.id, name=name, unit=unit, sale_price_paise=price, aliases=aliases, stock_qty=0)
-            db.add(p)
+    if body.seed_parts_template:
+        apply_parts_template(db, g.id, body.seed_parts_template)
     audit(db, g.id, user.id, "garage.create", "garage", g.id)
     tokens = issue_tokens(db, user)
     tokens.pop("_rt_id", None)
@@ -97,7 +107,17 @@ def create_garage(body: GarageIn, ctx: Ctx = Depends(current_user)):
 
 @router.get("/garage")
 def get_garage(ctx: Ctx = Depends(garage_ctx)):
-    return garage_out(ctx.garage())
+    return garage_with_onboarding(ctx, ctx.garage())
+
+
+@router.post("/garage/parts-template")
+def add_parts_template(body: PartsTemplateIn, ctx: Ctx = Depends(garage_ctx)):
+    """Onboarding step 3 for an existing garage. Idempotent: repeats add nothing new.
+    Proposed addition to docs/05-api-spec.md."""
+    ctx.require("garage:admin")
+    result = apply_parts_template(ctx.db, ctx.garage_id, body.template)
+    audit(ctx.db, ctx.garage_id, ctx.user.id, "garage.parts_template", "garage", ctx.garage_id, after=result)
+    return {**result, "garage": garage_with_onboarding(ctx, ctx.garage())}
 
 
 @router.patch("/garage")
@@ -105,6 +125,8 @@ def patch_garage(body: GaragePatch, ctx: Ctx = Depends(garage_ctx)):
     ctx.require("garage:admin")
     g = ctx.garage()
     data = body.model_dump(exclude_unset=True)
+    if data.pop("onboarding_complete", None):
+        complete_onboarding(ctx.db, g.id)
     settings = dict(g.settings or {})
     for k in ("mechanic_can_see_prices", "manager_can_see_revenue"):
         if k in data:
@@ -117,7 +139,7 @@ def patch_garage(body: GaragePatch, ctx: Ctx = Depends(garage_ctx)):
     for k, v in data.items():
         setattr(g, k, v)
     audit(ctx.db, g.id, ctx.user.id, "garage.update", "garage", g.id, after={k: str(v) for k, v in data.items()})
-    return garage_out(g)
+    return garage_with_onboarding(ctx, g)
 
 
 # ---- staff ----

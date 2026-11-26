@@ -13,6 +13,8 @@ export type Garage = {
   ui_language: string;
   voice_language: string;
   settings: { mechanic_can_see_prices?: boolean; manager_can_see_revenue?: boolean };
+  /** Present on /me and /garage responses. */
+  onboarding?: { completed: boolean; parts_template_applied: boolean };
 };
 
 export type User = { id: string; phone: string; name: string; role: Role | null; garage_id: string | null };

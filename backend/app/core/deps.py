@@ -65,7 +65,7 @@ def _auth_error() -> AppError:
     return AppError(401, "auth.invalid_token", "Please sign in again")
 
 
-def current_user(authorization: str | None = Header(default=None), db: Session = Depends(get_db)) -> Ctx:
+def current_user(authorization: str | None = Header(default=None), db: Session = Depends(get_db, scope="function")) -> Ctx:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise _auth_error()
     try:

@@ -1,6 +1,7 @@
 import { Redirect, Tabs } from 'expo-router';
 import { House, Menu, Users, Wrench } from 'lucide-react-native';
 
+import { sessionRoute } from '@/lib/onboarding';
 import { useSession } from '@/lib/session';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -8,8 +9,9 @@ import { fonts } from '@/theme/tokens';
 export default function TabsLayout() {
   const { signedIn, me } = useSession();
   const { colors } = useTheme();
-  if (!signedIn) return <Redirect href="/login" />;
-  if (me && !me.garage) return <Redirect href="/onboarding" />;
+  const route = sessionRoute(signedIn, me);
+  if (route === 'login') return <Redirect href="/login" />;
+  if (route === 'create-garage' || route === 'parts-setup') return <Redirect href="/onboarding" />;
   const isMechanic = me?.user.role === 'mechanic';
   return (
     <Tabs

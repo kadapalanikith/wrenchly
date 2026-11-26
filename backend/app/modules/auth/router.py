@@ -95,7 +95,7 @@ def _public(tokens: dict) -> dict:
 
 
 @router.post("/register", status_code=201)
-def register(body: RegisterIn, db: Session = Depends(get_db)):
+def register(body: RegisterIn, db: Session = Depends(get_db, scope="function")):
     if db.scalar(select(User).where(User.phone == body.phone)):
         raise AppError(409, "auth.phone_taken", "This number already has an account", "Sign in instead.")
     user = User(phone=body.phone, name=body.name.strip(), password_hash=hash_password(body.password))
@@ -105,7 +105,7 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, db: Session = Depends(get_db, scope="function")):
     user = db.scalar(select(User).where(User.phone == body.phone))
     bad = AppError(401, "auth.bad_credentials", "Wrong mobile number or password")
     if user is None:
@@ -129,7 +129,7 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
 
 
 @router.post("/refresh")
-def refresh(body: RefreshIn, db: Session = Depends(get_db)):
+def refresh(body: RefreshIn, db: Session = Depends(get_db, scope="function")):
     rt = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(body.refresh_token)))
     invalid = AppError(401, "auth.invalid_refresh", "Please sign in again")
     if rt is None:
@@ -159,5 +159,10 @@ def logout(body: RefreshIn, ctx: Ctx = Depends(current_user)):
 @me_router.get("/me")
 def me(ctx: Ctx = Depends(current_user)):
     garage = ctx.db.get(Garage, ctx.user.garage_id) if ctx.user.garage_id else None
+    from app.modules.garages.onboarding import onboarding_state
+
     perms = sorted(p for p in {p for s in ROLE_PERMS.values() for p in s} if ctx.can(p)) if garage else []
-    return {"user": user_out(ctx.user), "garage": garage_out(garage), "permissions": perms}
+    g = garage_out(garage)
+    if g is not None and garage is not None:
+        g["onboarding"] = onboarding_state(ctx.db, garage)
+    return {"user": user_out(ctx.user), "garage": g, "permissions": perms}
