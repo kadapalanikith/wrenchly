@@ -1,0 +1,21 @@
+# Local development services. Not for production.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wrenchly
+      POSTGRES_PASSWORD: wrenchly_dev_only   # dev-only placeholder, never reuse
+      POSTGRES_DB: wrenchly
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - wrenchly_pg:/var/lib/postgresql/data
+      - ./backend/scripts/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wrenchly -d wrenchly"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  wrenchly_pg:

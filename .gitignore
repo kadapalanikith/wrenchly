@@ -39,3 +39,7 @@ web-build/
 Thumbs.db
 .idea/
 .vscode/
+
+# Backend runtime
+backend/var/
+backend/.venv/
