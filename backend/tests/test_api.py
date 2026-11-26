@@ -116,8 +116,9 @@ def test_full_job_lifecycle(owner: Api):
     assert inv["invoice_no"].startswith("INV/") and inv["total_paise"] == 120000 and inv["doc_kind"] == "bill_of_supply"
     assert sum(ln["line_total_paise"] for ln in inv["lines"]) == 120000
     assert owner.post(f"/jobs/{jid}/invoice", {}).status_code == 409  # one bill per job
-    # items frozen? job is still 'ready' so editable — but bill is a snapshot:
-    owner.post(f"/jobs/{jid}/items", {"kind": "labour", "description": "Wash", "unit_price_paise": 10000})
+    # items are frozen once billed; the bill is an immutable snapshot
+    frozen = owner.post(f"/jobs/{jid}/items", {"kind": "labour", "description": "Wash", "unit_price_paise": 10000})
+    assert frozen.status_code == 409 and frozen.json()["code"] == "job.billed"
     assert owner.get(f"/invoices/{inv['id']}").json()["total_paise"] == 120000
 
     # payments: partial, overpay blocked, then full

@@ -1,0 +1,202 @@
+# Implementation Status — MVP build
+
+> Updated: 2026-11-26 · Branch: `feat/mvp-implementation` (based on `design/foundation`)
+> Everything below marked **verified** was executed in this environment. Items marked **not verified** were written but not run on a device or against a live third-party service.
+
+## A. What was completed
+
+**Backend (FastAPI, SQLAlchemy 2.1, Alembic, Postgres 16)**
+- **Auth:** register and login with phone and password (bcrypt). JWT access tokens last 15 minutes. Refresh tokens rotate, are stored hashed, and a reused token revokes the whole token family. Logout, `/me` with permissions, and a lockout after 5 failed logins.
+- **Garage onboarding:** GSTIN format and checksum validation, a 20-part two-wheeler starter list (prices left empty on purpose), and settings that toggle mechanic price visibility and manager revenue visibility.
+- **Staff:** the owner adds staff with a temporary password. Roles are owner, manager and mechanic. Deactivating someone or changing their role revokes their tokens immediately, and the last owner can't be removed.
+- **Garage isolation:** every query is scoped to the user's garage in the service layer, and each request also sets `app.garage_id`, ready for future row-level security policies.
+- **Customers:** create, edit (with `If-Match` version checks), search by name, phone or plate, duplicate prevention by phone, dues per customer, and bill history.
+- **Vehicles:** Indian registration numbers are normalised and validated (state series and BH series). A new bike can be added with a new customer, or linked to an existing one by phone. Includes service history and a seeded catalogue of 38 two-wheeler models with spoken aliases.
+- **Job cards:**
+  - Job numbers are sequential per garage, assigned under a row lock.
+  - Statuses: `draft → open → in_progress → ready → delivered`, plus `cancelled`. Invalid transitions return 409.
+  - Labour and part lines.
+  - Stock ledger: adding, changing or removing a part line writes a ledger row in the same transaction. Cancelling a job returns its parts to stock.
+  - Line items are frozen once a bill exists.
+  - Mechanics only see jobs assigned to them, and see prices only if the owner allows it.
+  - Every action is written to the audit log.
+- **Billing:**
+  - A pure calculator works in integer paise.
+  - Line discounts plus a bill-level discount (amount or percent), spread across lines.
+  - GST garages get per-line GST split into CGST and SGST. Non-GST garages get a bill of supply.
+  - The total is rounded half-up to the rupee.
+  - Bill numbers are gap-free per financial year (`INV/26-27/0001`).
+  - Bills are immutable snapshots. Payments can be partial, and overpayment is rejected.
+  - Owners can void a bill. Dues are listed per customer.
+  - Shareable bill and estimate links are random tokens, stored hashed, and expire. They open a public HTML page that's marked `noindex`.
+- **Inventory:**
+  - Parts CRUD. Purchase price is visible to the owner only.
+  - Opening stock, stock-in with cost, manual adjustments (which can't push stock below zero), the movement ledger and low-stock flags.
+  - A job may use more stock than is recorded, with a warning. This follows PRD E2.
+- **Dashboard (`/dashboard/today`):** jobs by status, created today, delivered today, money collected by payment method, bills issued, dues, low stock, reminders due and recent activity. Every number comes from database queries, and IST day boundaries are used.
+- **Follow-ups:** a 90-day service reminder is created automatically from each bill and closes when the bike returns. Message drafts (estimate, bill, dues, service reminder) are written in English for the garage to send from its own WhatsApp.
+- **Voice intake:**
+  - Draft lifecycle: create, upload audio, submit, process in the background, review, then confirm or discard.
+  - Provider boundary: speech-to-text is `none` or `mock`. The extractor is `rules` (deterministic and offline) or `claude` (Anthropic SDK with structured outputs, model `claude-haiku-5-5`, cost tracked in `ai_usage`).
+  - A grounding validator drops any value whose evidence isn't in the transcript. Money, phone, quantity and odometer digits must literally appear in it.
+  - Extracted parts are matched to the inventory, and each price is labelled "heard", "parts list" or "missing".
+  - Confirming goes through the normal job validation. Nothing is saved without confirmation.
+  - There's a daily cap per garage and a 90-second limit per recording.
+- **Errors:** consistent `application/problem+json` responses with stable codes. Unhandled errors are logged by request path only, so no PII is logged.
+- **API documentation:** `/docs` and `/openapi.json`.
+- **Health checks:** `/healthz` and `/readyz`.
+
+**Mobile (Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router)**
+- **Design system:** tokens follow "Tag & Plate" in light and dark. Fonts are Hind, Hind Guntur and Hind Madurai, plus Barlow Semi Condensed for numbers.
+- **UI primitives:** Text, the four button variants, a compound Field, Screen, BottomActionBar, Chips, StatusChip, Badge, Banner and empty, error and loading states.
+- **Domain components:**
+  - `RegPlate`: an HSRP-style plate, private or EV, with a dashed edge when the number format is unverified.
+  - `PlateKeypad`: state codes first, then letters and digits.
+  - `JobTag`: the manila job tag.
+  - `Money`, `ShareComposer`, `ModelPicker` and `QtyStepper`.
+- **Screens, all calling the real API:**
+  - Login and register.
+  - 3-step onboarding.
+  - Owner Home dashboard, and a mechanic "My jobs" home.
+  - Jobs board with tabs and search, and Customers with search.
+  - More, Customer detail, Vehicle history.
+  - New job: plate, then match or register the bike, then the complaint, mechanic and create.
+  - Job detail: tag, progress stepper, item checkboxes, remove line, status actions, estimate share, "bike ready" message, cancel.
+  - Add part or labour.
+  - Bill: totals previewed by the server, discount, confirmation before creating.
+  - Bill detail: payments, send bill, void.
+  - Voice recorder, and Voice review/confirm.
+  - Parts (list, low stock, add, edit, adjust), Dues, Reminders, Staff, Garage settings.
+- **Before anything is sent to a customer:** the owner reviews and can edit the message in the share composer, which then opens the garage's own WhatsApp through a `wa.me` link.
+- **Tokens:** stored in `expo-secure-store` (memory only on web), with automatic refresh on a 401.
+
+## B. What works (verified by execution)
+
+| Capability | How it was verified |
+|---|---|
+| Postgres connects. Migrations apply on the dev and test databases. | `alembic upgrade head` ran on `wrenchly` and `wrenchly_test` (38 catalogue rows seeded) |
+| Backend starts and serves | `uvicorn app.main:app`, `/readyz` returns 200 |
+| Full workflow over HTTP against the real database | `scripts/smoke_e2e.py`: register, login, create garage, price and stock-in a part, add customer, add vehicle, create job, add part and labour (₹920), in progress, ready, bill with ₹20 discount (₹900), UPI payment, paid, delivered, public bill page, dashboard (₹900 collected, 1 delivered), stock 5 → 4, voice draft extracted and matched to the bike. **SMOKE OK** |
+| Billing maths, isolation, permissions, inventory consistency, voice safety | 30 pytest tests, all passing (see C) |
+| Mobile app compiles and bundles for Android | `npx expo export --platform android` produced a Hermes bundle (7.2 MB) |
+| Mobile type safety and lint | `tsc --noEmit` and `expo lint` report 0 problems |
+
+**Not verified:**
+- The mobile UI hasn't been run on an emulator or a phone. There's no Android SDK or emulator in this environment.
+- Screens are typechecked, linted and bundled, but nobody has tapped through them yet. Expect layout and UX fixes on first device run.
+- Audio recording (`expo-audio`) hasn't been tested on hardware.
+
+## C. What was tested (commands and actual results)
+
+```text
+$ cd backend && .venv/Scripts/python -m pytest -q
+30 passed in 28.87s
+
+$ cd backend && .venv/Scripts/python -m ruff check app tests scripts
+All checks passed!
+
+$ cd backend && .venv/Scripts/python scripts/smoke_e2e.py      (API running on :8000)
+… 15 steps ✓ … SMOKE OK
+
+$ cd mobile && npx tsc --noEmit      → exit 0
+$ cd mobile && npx expo lint         → 0 problems
+$ cd mobile && npm test              → 6 pass, 0 fail (node:test: rupees, parseRupees, reg/phone validation, transitions, WhatsApp URL)
+$ cd mobile && npx expo export --platform android  → Exported: dist (Hermes bundle 7.2 MB)
+```
+
+**What the backend tests cover:**
+- **`test_calc.py`:** totals, discount allocation summing exactly, percent discount, GST split and round-off, GST ignored for non-GST garages, fractional quantities, round half-up, discount bounds, 300 randomised invariant cases, Indian number grouping, phone and plate normalisation.
+- **`test_voice_extraction.py`:** words-to-digits conversion, the PRD example sentence, dropping invented values (plate, name, phone, price, task), keeping prices spoken as words, rejecting digits that weren't spoken.
+- **`test_api.py`:**
+  - Auth: register, login, refresh rotation and reuse detection, duplicate accounts, validation, lockout, "auth and garage required".
+  - Onboarding with a bad GSTIN and the parts template.
+  - The full job lifecycle including the frozen-after-billing rule.
+  - The inventory ledger reconciling to stock quantity.
+  - A GST tax invoice.
+  - Customer de-duplication, search and stale-version conflict.
+  - **Garage isolation:** 9 cross-garage reads and writes all return 404.
+  - Mechanic permissions, including prices hidden, the toggle, instant deactivation and last-owner protection.
+  - Voice: draft review then confirm, no invented phone, missing price left blank, nothing saved before confirm, a real recording failing cleanly without a provider, and the 90-second limit.
+
+**Bugs found by tests and fixed during the build:**
+- Mechanics could see unassigned jobs.
+- The words-to-digits step was eating a space ("500rupees").
+- Items could be added to a job after it was billed.
+
+## D. What remains incomplete
+
+1. **Real speech-to-text isn't implemented.** STT is `mock`: real recordings upload and then fail cleanly with a clear message. The app offers **Type instead**, which goes through the same extraction, grounding and review path. Adding Sarvam or Google needs their current API contract verified first.
+2. **No device QA of the mobile app** (see B).
+3. **Offline support is minimal.** There's no persisted query cache and no offline mutation queue, and the server's `Idempotency-Key` handling isn't implemented. Client-supplied IDs are accepted on jobs, customers and vehicles. When offline the app shows clear errors, and voice recordings stay on the phone until upload.
+4. **Postgres row-level security policies aren't created yet.** Isolation is enforced in the service layer and tested; the request already sets `app.garage_id`.
+5. **No localisation layer.** Screens are English only. Telugu, Tamil and Hindi fonts are bundled, but there are no translated strings, and none have been reviewed by native speakers.
+6. **Not built:** push notifications (FCM token registration endpoint only), job photos, bill PDFs (the HTML share page stands in for them), supplier screens in the app, and period reports.
+7. **Dev stand-ins:** audio is stored on local disk instead of object storage, and voice processing runs as an in-process background task instead of a database job queue. Auto-purging audio after 30 days isn't scheduled.
+8. **Merging a second recording into a draft** ("say more") isn't built, as noted in VOICE-FLOW.
+
+**Proposed API changes (not in `docs/05-api-spec.md`; review before merging):**
+- `POST /auth/register` and `POST /auth/login` (phone and password) instead of `/auth/otp/*`, because there's no SMS/DLT provider yet.
+- `POST /staff` takes a temporary `password`.
+- `POST /jobs/{id}/invoice/preview` returns server-computed totals for the bill screen.
+- `PUT /voice/drafts/{id}/audio` is a dev stand-in for a signed upload URL. `POST /voice/drafts/{id}/submit` accepts `dev_transcript` when `WRENCHLY_VOICE_DEV_TRANSCRIPTS=true`.
+- Schema changes: `users.password_hash`, `failed_logins` and `locked_until` added. `users.garage_id` is now nullable, because a user exists before they create their garage.
+
+**Environment notes:**
+- Windows Application Control on this machine blocks uv's virtual-environment `python.exe` and the psycopg binary DLL. That's why the backend uses a standard `venv` and the pure-Python **pg8000** driver. On Linux or Docker, psycopg would also work.
+
+## E. External requirements (not configured, nothing purchased)
+
+| Need | For | Status |
+|---|---|---|
+| `ANTHROPIC_API_KEY` + `WRENCHLY_EXTRACTOR=claude` | AI extraction (billed separately from any Claude subscription) | Code path written, **not run** (no key) |
+| Speech-to-text provider (e.g. Sarvam, Google) | Real voice transcription | Interface only |
+| SMS/OTP provider + DLT registration | OTP login, per the original spec | Not started |
+| Firebase project + FCM credentials | Staff push notifications | Not started |
+| Object storage (S3-compatible) | Audio, photos | Local-disk stand-in |
+| Hosting (Indian-region VM), domain, TLS | Pilot deployment | Not started. No cost incurred. |
+| Android SDK / emulator or test phone, EAS account | Running the app | Not available here |
+
+## F. How to run Wrenchly
+
+```bash
+# Database
+docker compose up -d db                      # Postgres 16 on 127.0.0.1:5433 (+ wrenchly_test)
+
+# Backend
+cd backend
+python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
+cp .env.example .env                         # set WRENCHLY_JWT_SECRET
+.venv/Scripts/python -m alembic upgrade head
+.venv/Scripts/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000   # docs at /docs
+
+# Mobile
+cd mobile && npm install
+cp .env.example .env.local                   # EXPO_PUBLIC_API_URL=http://10.0.2.2:8000 (emulator) or http://<PC-LAN-IP>:8000 (phone)
+npx expo start                               # press "a" for Android
+
+# Tests
+cd backend && .venv/Scripts/python -m pytest -q
+cd backend && .venv/Scripts/python scripts/smoke_e2e.py
+cd mobile && npm run typecheck && npx expo lint && npm test
+```
+
+Notes:
+- Android blocks plain HTTP in release builds. Development builds allow it. A real deployment must use HTTPS.
+- `expo-audio` and `expo-secure-store` are native modules. If Expo Go on your phone doesn't match SDK 58, use a development build (`npx expo run:android` or `eas build --profile development`).
+
+## G. Git status
+
+- Branch: `feat/mvp-implementation`, branched from `design/foundation`. `main` is untouched.
+- Commits: the backend milestone (`6d2cc1d`), then the mobile app, docs and fixes (see `git log --oneline`).
+- **Not pushed.** The `gh` CLI isn't installed and no push was attempted. To push: `git push -u origin main design/foundation feat/mvp-implementation`.
+- No uncommitted changes after the final commit. `.env`, `node_modules`, `dist`, `.venv` and `var/` are ignored.
+
+## H. Next priorities
+
+1. **Run the app on a real ₹10k Android phone** with the backend on the LAN. Fix layout and UX issues and confirm `expo-audio` recording and upload, then do a hallway test of the walk-in-to-bill flow (target ≤ 45 s).
+2. **Wire a real speech-to-text provider** behind `SpeechToText`, and run the Phase 1 voice evaluation set through `rules` vs `claude` extraction. Choose based on measured precision, especially for money values.
+3. **Offline and reliability:**
+   - Persist the query cache.
+   - Add an offline mutation queue with server-side `Idempotency-Key`.
+   - Add Postgres row-level security policies plus an RLS test.
+   - Add the database-backed voice job queue and scheduled audio purge.

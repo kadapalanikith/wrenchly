@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, not_found
 from app.lib.audit import audit
-from app.models import DocCounter, Garage, JobCard, JobCardItem, Part, StockMovement
+from app.models import DocCounter, Garage, Invoice, JobCard, JobCardItem, Part, StockMovement
 from app.modules.billing.calc import LineIn, Totals, compute
 
 # Allowed transitions (docs/05-api-spec.md). "delivered" has extra rules in the router.
@@ -72,6 +72,9 @@ def move_stock(db: Session, part: Part, delta: Decimal, reason: str, user_id: UU
 def require_editable(job: JobCard) -> None:
     if job.status not in EDITABLE:
         raise AppError(409, "job.not_editable", "This job can't be changed", f"The job is {job.status}.")
+    db = Session.object_session(job)
+    if db is not None and db.scalar(select(Invoice.id).where(Invoice.job_card_id == job.id, Invoice.status != "void")):
+        raise AppError(409, "job.billed", "This job has a bill", "Items are frozen after billing. Void the bill to change them.")
 
 
 def add_item(db: Session, job: JobCard, user_id: UUID, *, kind: str, description: str | None, qty: Decimal,
@@ -109,6 +112,8 @@ def update_item(db: Session, job: JobCard, item: JobCardItem, user_id: UUID, *, 
     warnings: list[str] = []
     if qty is not None or unit_price_paise is not None or description is not None:
         require_editable(job)
+    elif job.status not in EDITABLE:
+        raise AppError(409, "job.not_editable", "This job can't be changed", f"The job is {job.status}.")
     if qty is not None and qty != item.qty:
         if item.part_id:
             part = get_part(db, job.garage_id, item.part_id, lock=True)

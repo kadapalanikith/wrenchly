@@ -1,30 +1,28 @@
 [project]
 name = "wrenchly-backend"
 version = "0.1.0"
-description = "Add your description here"
-authors = [
-    { name = "kadapalanikith", email = "kadapalanikith@gmail.com" }
-]
+description = "Wrenchly API: garage management for two-wheeler workshops"
 requires-python = ">=3.12"
 dependencies = [
-    "alembic>=1.20.1",
-    "anthropic>=2.14.0",
-    "bcrypt>=5.0.0",
+    "alembic>=1.20",
+    "anthropic>=2.14",
+    "bcrypt>=5.0",
     "fastapi>=0.115",
-    "psycopg[binary]>=3.2",
-    "pydantic-settings>=2.16.3",
-    "pyjwt>=2.15.1",
-    "python-multipart>=0.0.34",
+    "httpx>=0.28",
+    "pg8000>=1.31",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "pyjwt>=2.10",
+    "python-multipart>=0.0.20",
     "sqlalchemy>=2.0.36",
-    "uvicorn[standard]>=0.54.0",
+    "uvicorn[standard]>=0.30",
 ]
 
-[project.scripts]
-wrenchly-backend = "wrenchly_backend:main"
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
 
-[build-system]
-requires = ["uv_build>=0.12.5,<0.13.0"]
-build-backend = "uv_build"
+[tool.setuptools]
+packages = []
 
 [tool.ruff]
 line-length = 140
