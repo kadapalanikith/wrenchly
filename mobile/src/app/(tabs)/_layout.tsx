@@ -23,8 +23,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
-          backgroundColor: colors.bgSurface,
-          borderTopColor: colors.borderSubtle,
+          backgroundColor: colors.navBg,
+          borderTopColor: colors.navBorder,
           height: size.tabBar + insets.bottom,
           paddingTop: 6,
           paddingBottom: Math.max(insets.bottom, 6),

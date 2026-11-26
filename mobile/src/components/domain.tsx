@@ -24,6 +24,7 @@ export function Money({ paise, size = 'md', tone }: { paise: number | null | und
 
 /** Indian HSRP-style plate. Vehicles are always shown with this (MASTER §5). */
 export function RegPlate({ reg, size = 'md', ev, unverified }: { reg: string; size?: 'sm' | 'md' | 'lg'; ev?: boolean; unverified?: boolean }) {
+  const { colors } = useTheme();
   const p = ev ? plate.ev : plate.private;
   const fontSize = { sm: 18, md: 22, lg: 34 }[size];
   const h = { sm: 30, md: 36, lg: 64 }[size];
@@ -35,7 +36,7 @@ export function RegPlate({ reg, size = 'md', ev, unverified }: { reg: string; si
       accessibilityLabel={`Bike number ${display.split('').join(' ')}`}
       style={[
         styles.plate,
-        { height: h, backgroundColor: p.bg, borderColor: unverified ? '#7A3E00' : p.border, borderStyle: unverified ? 'dashed' : 'solid', borderWidth: size === 'lg' ? 3 : 2 },
+        { height: h, backgroundColor: p.bg, borderColor: unverified ? colors.plateWarning : p.border, borderStyle: unverified ? 'dashed' : 'solid', borderWidth: size === 'lg' ? 3 : 2 },
       ]}>
       <View style={[styles.strip, { width: size === 'lg' ? 24 : 14 }]}>
         <Text style={{ color: plate.strip.fg, fontFamily: fonts.dataBold, fontSize: size === 'lg' ? 10 : 7, lineHeight: size === 'lg' ? 12 : 9 }} maxFontSizeMultiplier={1}>
@@ -58,30 +59,30 @@ export const JobTag = memo(function JobTag({ job, onPress, showMoney }: { job: J
       <View style={[styles.corner, { backgroundColor: colors.bgApp }]} />
       <View style={styles.tagTop}>
         <View style={[styles.hole, { borderColor: colors.tagEdge, backgroundColor: colors.bgApp }]} />
-        <Text variant="display" style={{ color: '#172026', fontSize: 30, lineHeight: 34 }}>
+        <Text variant="display" style={{ color: colors.tagText, fontSize: 30, lineHeight: 34 }}>
           #{job.job_no}
         </Text>
-        {job.source === 'voice' ? <Mic size={16} color="#4D5B66" /> : null}
+        {job.source === 'voice' ? <Mic size={16} color={colors.tagTextSecondary} /> : null}
         <View style={{ flex: 1 }} />
         <View style={{ marginRight: space[5] }}>
           <StatusChip status={job.status} />
         </View>
       </View>
       <RegPlate reg={job.vehicle.reg_no} size="sm" ev={job.vehicle.is_ev} />
-      <Text variant="label" style={{ color: '#172026' }} numberOfLines={1}>
+      <Text variant="label" style={{ color: colors.tagText }} numberOfLines={1}>
         {[job.vehicle.model, job.customer.name].filter(Boolean).join(' · ') || 'Bike'}
       </Text>
       {job.complaints ? (
-        <Text variant="meta" style={{ color: '#4D5B66' }} numberOfLines={1}>
+        <Text variant="meta" style={{ color: colors.tagTextSecondary }} numberOfLines={1}>
           “{job.complaints}”
         </Text>
       ) : null}
       <View style={styles.tagFoot}>
-        <Text variant="meta" style={{ color: '#4D5B66' }}>
+        <Text variant="meta" style={{ color: colors.tagTextSecondary }}>
           {job.assigned_to ? job.assigned_to.name : 'Not assigned'}
         </Text>
         {showMoney && job.totals ? (
-          <Text variant="money" style={{ color: '#172026' }}>
+          <Text variant="money" style={{ color: colors.tagText }}>
             {rupees(job.totals.total_paise)}
           </Text>
         ) : null}

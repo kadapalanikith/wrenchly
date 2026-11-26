@@ -11,13 +11,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { queryClient, SessionProvider, useSession } from '@/lib/session';
+import { systemBarStyle } from '@/theme/appearance';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Root() {
   const { ready } = useSession();
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, ready: themeReady } = useTheme();
   const [fontsLoaded] = useFonts({
     Hind_400Regular,
     Hind_500Medium,
@@ -30,12 +31,13 @@ function Root() {
     BarlowSemiCondensed_700Bold,
   });
   useEffect(() => {
-    if (fontsLoaded && ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsLoaded, ready]);
-  if (!fontsLoaded || !ready) return null;
+    // Keep the splash until fonts, session and the saved theme are ready: no light/dark flash.
+    if (fontsLoaded && ready && themeReady) SplashScreen.hideAsync().catch(() => undefined);
+  }, [fontsLoaded, ready, themeReady]);
+  if (!fontsLoaded || !ready || !themeReady) return null;
   return (
     <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={systemBarStyle(scheme)} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bgApp }, animation: 'slide_from_right' }}>
         <Stack.Screen name="voice/record" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
       </Stack>

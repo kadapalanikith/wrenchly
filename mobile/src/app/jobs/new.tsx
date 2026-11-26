@@ -17,12 +17,14 @@ import { api } from '@/lib/api';
 import { formatPhone, normalizeReg, phoneError, regLooksValid } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import type { Job, Vehicle } from '@/lib/types';
+import { useTheme } from '@/theme/ThemeProvider';
 
 const QUICK_JOBS = ['General service', 'Oil change', 'Brake work', 'Chain adjust', 'Clutch', 'Electrical', 'Puncture', 'Washing'];
 
 type Model = { id: number; make: string; model: string; segment: string };
 
 export default function NewJob() {
+  const { colors } = useTheme();
   const qc = useQueryClient();
   const { me } = useSession();
   const [step, setStep] = useState<'plate' | 'bike' | 'work'>('plate');
@@ -103,9 +105,9 @@ export default function NewJob() {
         </Text>
         <RegPlate reg={reg || ' '} size="lg" unverified={normalized.length >= 6 && !regLooksValid(normalized)} />
         {match ? (
-          <Card style={{ borderColor: '#0B6466', borderWidth: 2, gap: 4 }}>
+          <Card style={{ borderColor: colors.primary, borderWidth: 2, gap: 4 }}>
             <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-              <CircleCheck size={16} color="#165C2D" />
+              <CircleCheck size={16} color={colors.successFg} />
               <Text variant="meta" color="success" style={{ fontFamily: 'Hind_600SemiBold' }}>
                 Bike you've serviced before
               </Text>

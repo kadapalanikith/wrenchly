@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { STATUS_LABEL } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { JobStatusKey } from '@/theme/tokens';
 import { radius, size, space } from '@/theme/tokens';
 
 import { Text } from './Text';
@@ -37,16 +38,9 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
 }
 
 export function StatusChip({ status }: { status: string }) {
-  const { colors } = useTheme();
-  const look: Record<string, { bg: string; fg: string; Icon: typeof Clock; border?: string }> = {
-    draft: { bg: 'transparent', fg: colors.textSecondary, Icon: FilePen, border: colors.borderStrong },
-    open: { bg: colors.bgSurface, fg: colors.textPrimary, Icon: Clock, border: colors.borderStrong },
-    in_progress: { bg: colors.infoBg, fg: colors.infoFg, Icon: Wrench },
-    ready: { bg: colors.successBg, fg: colors.successFg, Icon: CircleCheck },
-    delivered: { bg: colors.borderSubtle, fg: colors.textPrimary, Icon: Bike },
-    cancelled: { bg: colors.dangerBg, fg: colors.dangerFg, Icon: CircleX },
-  };
-  const l = look[status] ?? look.open;
+  const { jobStatus } = useTheme();
+  const key = (status in STATUS_ICON ? status : 'open') as JobStatusKey;
+  const l = { ...jobStatus[key], Icon: STATUS_ICON[key] };
   return (
     <View
       accessibilityLabel={`Status ${STATUS_LABEL[status] ?? status}`}
@@ -59,11 +53,13 @@ export function StatusChip({ status }: { status: string }) {
   );
 }
 
-export function Badge({ label, tone }: { label: string; tone: 'heard' | 'parts' | 'missing' | 'check' | 'due' | 'paid' }) {
-  const { colors } = useTheme();
+export function Badge({ label, tone }: { label: string; tone: 'heard' | 'parts' | 'missing' | 'check' | 'due' | 'paid' | 'low' | 'out' }) {
+  const { colors, stock } = useTheme();
   const t = {
+    low: stock.low,
+    out: stock.out,
     heard: { bg: colors.primaryTint, fg: colors.primary },
-    parts: { bg: colors.bgApp, fg: colors.textSecondary },
+    parts: { bg: colors.bgSurfaceSecondary, fg: colors.textSecondary },
     missing: { bg: colors.warningBg, fg: colors.warningFg, dashed: true },
     check: { bg: colors.warningBg, fg: colors.warningFg },
     due: { bg: colors.warningBg, fg: colors.warningFg },
@@ -77,6 +73,8 @@ export function Badge({ label, tone }: { label: string; tone: 'heard' | 'parts' 
     </View>
   );
 }
+
+const STATUS_ICON: Record<JobStatusKey, typeof Clock> = { draft: FilePen, open: Clock, in_progress: Wrench, ready: CircleCheck, delivered: Bike, cancelled: CircleX };
 
 const styles = StyleSheet.create({
   chip: { minHeight: size.chip, borderRadius: radius.sm, borderWidth: 1, paddingHorizontal: space[3], flexDirection: 'row', alignItems: 'center', gap: space[1] },

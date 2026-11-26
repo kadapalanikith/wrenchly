@@ -42,7 +42,7 @@ function Composer({ draft, onClose }: { draft: Draft; onClose: () => void }) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityLabel="Close" />
-      <View style={[styles.sheet, { backgroundColor: colors.bgSurface, paddingBottom: space[4] + insets.bottom }]}>
+      <View style={[styles.sheet, { backgroundColor: colors.bgElevated, paddingBottom: space[4] + insets.bottom }]}>
         <Text variant="heading" accessibilityRole="header">
           {draft.title}
         </Text>

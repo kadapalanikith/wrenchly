@@ -1,6 +1,8 @@
 # Colours
 
-> Contrast ratios below were **computed** (WCAG 2.x relative-luminance formula) on 2026-11-26. Re-verify on real devices in sunlight. Cheap LCDs crush mid-tones.
+> Contrast ratios below were **computed** (WCAG 2.x relative-luminance formula) on 2026-11-26, and every text/UI pair in §8 is re-checked automatically by `mobile/src/theme/theme.test.ts`. Re-verify on real devices in sunlight. Cheap LCDs crush mid-tones.
+>
+> **Source of truth:** `mobile/src/theme/tokens.ts`. `tokens.json` is generated from it. Components read colours only through `useTheme()`. A test fails if any raw hex or rgba appears outside `src/theme`.
 
 ## 1. Base palette
 
@@ -76,7 +78,7 @@ The current schema has no commercial flag, so the plate defaults to private, and
 
 ## 6. Dark theme
 
-The garage floor is mostly daylight, so **light is the default**. Dark follows the system setting, for evening use and AMOLED battery savings.
+Users choose **Light**, **Dark** or **System default** (More → Appearance). The default is **System default**. The choice is stored on the phone and applied before the splash screen hides, so there's no flash.
 
 | Token | Dark value | Contrast |
 |---|---|---|
@@ -93,7 +95,46 @@ The garage floor is mostly daylight, so **light is the default**. Dark follows t
 
 Plates keep their real colours in dark mode, because they're physical objects. The job tag stays manila but dimmed.
 
-## 7. Don'ts
+## 7. Appearance setting (implemented)
+
+| Option | Behaviour |
+|---|---|
+| Light | Always the light palette |
+| Dark | Always the dark palette |
+| System default (initial) | Follows Android's dark-theme setting and updates live when it changes |
+
+- Switching is immediate: no restart, and every screen re-renders from `useTheme()`.
+- Persisted in the device keystore under `wrenchly.appearance`. If storage fails, the app falls back to System default.
+- Native UI (alerts, pickers) follows the choice via `Appearance.setColorScheme('light' | 'dark' | 'auto')`.
+- Android system bars: the status bar icons come from `<StatusBar style>`. Navigation bar buttons come from `expo-navigation-bar` `setStyle`, with `enforceContrast: false` in a build. The root window background is set through `expo-system-ui`.
+- The splash screen has a dark variant. It follows the phone's setting, because it's drawn before the app can read the stored choice.
+
+## 8. Semantic tokens (both themes)
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `bgApp` | `#EEF0EC` | `#0F1519` | Screen background (concrete / deep charcoal) |
+| `bgSurface` | `#FFFFFF` | `#182127` | Cards, lists, forms |
+| `bgSurfaceSecondary` | `#F6F7F5` | `#141C21` | Grouped rows, neutral badges |
+| `bgElevated` | `#FFFFFF` | `#202B32` | Bottom sheets, modals |
+| `textPrimary` / `textSecondary` / `textMuted` | `#172026` / `#4D5B66` / `#5E6B75` | `#E8ECEA` / `#A3B0B8` / `#8E9BA3` | Text hierarchy (all ≥ 4.5:1 on every surface) |
+| `primary` / `buttonPrimaryBg` | `#0B6466` | `#4FC2BA` | Peacock teal |
+| `buttonPrimaryText` | `#FFFFFF` | `#0F1519` | Label on primary buttons |
+| `accentSecondary` | `#7D5F18` | `#D9BE7E` | Manila-derived accent (text-safe) |
+| `inputBg` / `inputBorder` / `inputBorderFocus` | `#FFFFFF` / `#7A8791` / `#0B6466` | `#121A1F` / `#6A7781` / `#4FC2BA` | Text fields |
+| `placeholder` | `#7A8791` | `#7F8C94` | Placeholder text (≥ 3:1) |
+| `disabledBg` / `disabledFg` | `#E4E7E3` / `#6B7780` | `#222C33` / `#7F8C94` | Disabled buttons (no opacity hacks) |
+| `divider` | `#D5DADD` | `#2A363E` | Row separators |
+| `navBg` / `navBorder` | `#F6F7F5` / `#C9D0D4` | `#121A1F` / `#2A363E` | Bottom tab bar |
+| `dockBg` / `dockBorder` | `#FFFFFF` / `#C9D0D4` | `#182127` / `#2A363E` | Fixed action dock and bottom action bars |
+| `tagText` / `tagTextSecondary` | `#172026` / `#4D5B66` | `#172026` / `#384049` | Text on the manila job tag (the dark-theme secondary is darker for 4.5:1 on dimmed manila) |
+| `plateWarning` | `#7A3E00` | `#F0A848` | Dashed edge on unverified plates |
+| `totalRule` | `#172026` | `#E8ECEA` | Heavy rule above bill totals |
+| `scrim` | `rgba(23,32,38,0.4)` | `rgba(0,0,0,0.6)` | Modal overlay |
+
+Status maps come from `jobStatusColors(colors)` (draft / open / in progress / ready / delivered / cancelled) and `stockStatusColors(colors)` (ok / low / out). Each status is also shown with an icon and a word.
+
+## 9. Don'ts
 - No gradients, no tinted shadows, no translucent "glass" panels.
 - Don't use Peacock for anything that isn't actionable or selected.
 - Don't use red for "due" amounts. Due is a normal business state (warning), not an error.

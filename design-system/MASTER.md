@@ -53,7 +53,8 @@ Screen-level design lives in [`../design/`](../design/):
 
 ## 5. Non-negotiable rules (summary)
 
-- Tokens only. No raw hex, font sizes or spacing values in component code. Lint-enforced (see implementation plan).
+- Tokens only. No raw hex, font sizes or spacing values in component code. Colours come from `useTheme()` semantic tokens, and `src/theme/theme.test.ts` fails on any raw colour outside `src/theme`.
+- **Appearance:** Light, Dark or System default (initial), chosen in More → Appearance. The change is immediate and persisted per phone. Every screen supports both palettes, and there are no theme-specific components. Physical plates keep their real colours in both themes.
 - Body text ≥ 16 sp. Tap targets ≥ 48 dp. Primary buttons 56 dp (52 dp in the bottom action dock). Dock mic 60 dp; full-screen recorder 120 dp.
 - All text contrast ≥ 4.5:1 and UI boundaries ≥ 3:1, in both themes.
 - Animate only `transform` and `opacity`. Respect the OS "remove animations" setting.

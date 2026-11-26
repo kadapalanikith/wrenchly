@@ -31,7 +31,7 @@ export function BottomActionBar({ children, note }: { children: ReactNode; note?
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { backgroundColor: colors.bgSurface, borderTopColor: colors.borderSubtle, paddingBottom: space[4] + insets.bottom }]}>
+    <View style={[styles.bar, { backgroundColor: colors.dockBg, borderTopColor: colors.dockBorder, paddingBottom: space[4] + insets.bottom }]}>
       {note ? (
         <Text variant="meta" color="secondary" style={{ textAlign: 'center' }}>
           {note}

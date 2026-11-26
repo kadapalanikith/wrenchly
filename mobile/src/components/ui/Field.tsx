@@ -42,14 +42,14 @@ function Error({ children }: { children: ReactNode }) {
 type InputProps = TextInputProps & { invalid?: boolean; needsReview?: boolean; prefix?: string };
 
 function Input({ invalid, needsReview, prefix, style, onFocus, onBlur, ...rest }: InputProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
-  const borderColor = invalid ? colors.dangerFg : needsReview ? colors.warningFg : focused ? colors.primary : colors.borderStrong;
+  const borderColor = invalid ? colors.dangerFg : needsReview ? colors.warningFg : focused ? colors.inputBorderFocus : colors.inputBorder;
   return (
     <View
       style={[
         styles.inputWrap,
-        { borderColor, backgroundColor: needsReview ? colors.warningBg : colors.bgSurface, borderWidth: focused || invalid ? 2 : 1 },
+        { borderColor, backgroundColor: needsReview ? colors.warningBg : colors.inputBg, borderWidth: focused || invalid ? 2 : 1 },
         needsReview ? { borderStyle: 'dashed', borderWidth: 2 } : null,
       ]}>
       {prefix ? (
@@ -58,7 +58,9 @@ function Input({ invalid, needsReview, prefix, style, onFocus, onBlur, ...rest }
         </Text>
       ) : null}
       <RNTextInput
-        placeholderTextColor={colors.textDisabled}
+        placeholderTextColor={colors.placeholder}
+        keyboardAppearance={scheme}
+        selectionColor={colors.primary}
         maxFontSizeMultiplier={2}
         {...rest}
         onFocus={(e) => {

@@ -2,7 +2,8 @@ import { router, type Href } from 'expo-router';
 import { Bell, Building2, ChevronRight, IndianRupee, LogOut, Package, Users, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { Card, Screen } from '@/components/ui/Screen';
+import { AppearancePicker } from '@/components/AppearancePicker';
+import { Card, Screen, Section } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { formatPhone } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -38,6 +39,9 @@ export default function More() {
         {role === 'owner' ? <Item Icon={Users} label="Staff" href="/staff" /> : null}
         {role === 'owner' ? <Item Icon={Building2} label="Garage settings" href="/garage-settings" /> : null}
       </Card>
+      <Section title="Appearance">
+        <AppearancePicker />
+      </Section>
       <Card>
         <View style={{ gap: 2 }}>
           <Text variant="label">{me?.user.name}</Text>

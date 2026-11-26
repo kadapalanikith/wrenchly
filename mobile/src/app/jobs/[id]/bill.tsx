@@ -15,6 +15,7 @@ import { api } from '@/lib/api';
 import { rupees } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import type { Invoice, Job } from '@/lib/types';
+import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
 type Preview = { subtotal_paise: number; discount_paise: number; cgst_paise: number; sgst_paise: number; round_off_paise: number; total_paise: number; gst_registered: boolean };
@@ -31,6 +32,7 @@ function useDebounced<T>(v: T, ms = 300) {
 export default function Bill() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { can } = useSession();
+  const { colors } = useTheme();
   const qc = useQueryClient();
   const [dtype, setDtype] = useState<'amount' | 'percent'>('amount');
   const [dval, setDval] = useState('');
@@ -128,7 +130,7 @@ export default function Bill() {
             <Text variant="money">{rupees(p.round_off_paise)}</Text>
           </View>
         ) : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 2, borderTopColor: '#172026', paddingTop: space[2] }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 2, borderTopColor: colors.totalRule, paddingTop: space[2] }}>
           <Text variant="heading">Total</Text>
           <Money paise={p?.total_paise} size="lg" />
         </View>

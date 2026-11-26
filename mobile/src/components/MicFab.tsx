@@ -19,7 +19,7 @@ import { Text } from './ui/Text';
 export function ActionDock() {
   const { colors } = useTheme();
   return (
-    <View style={[styles.dock, { backgroundColor: colors.bgSurface, borderTopColor: colors.borderSubtle }]}>
+    <View style={[styles.dock, { backgroundColor: colors.dockBg, borderTopColor: colors.dockBorder }]}>
       <SecondaryButton
         label="New job"
         style={styles.newJob}

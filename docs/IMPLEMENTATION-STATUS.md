@@ -5,6 +5,79 @@
 
 ## Fix log
 
+### 2026-11-27: Persistent Light / Dark / System default themes
+
+**Starting point.** `ThemeProvider` only mirrored `useColorScheme()`: there was no user choice and no persistence. The colour audit found these bypassing the theme:
+- Job tag text: hex values in `domain.tsx` and `jobs/[id]`.
+- Plate warning border.
+- New-job match card.
+- Bill total rules.
+- The voice recorder, which was forced to the dark palette (a dark-only screen).
+- Disabled buttons, which used an opacity hack.
+
+**Architecture (extended, not replaced).**
+- `src/theme/tokens.ts`: 44 typed semantic tokens per theme. `dark` is typed as `Colors`, so a missing or extra key is a compile error.
+  - Groups: background, surface, secondary surface, elevated surface, text (primary, secondary, muted), primary, accent, primary button, inputs, disabled, divider, navigation, dock, tag text, plate warning, totals rule, overlay.
+  - `jobStatusColors()` and `stockStatusColors()` status maps.
+- `src/theme/appearance.ts`, pure and testable:
+  - `parsePreference`, `resolveScheme`, `nativeOverride`, `systemBarStyle`.
+  - `createAppearanceStore(storage)`: listeners fire synchronously (an immediate switch), then the choice persists. It never throws.
+- `ThemeProvider`:
+  - Holds the preference. It's persisted with `expo-secure-store` (already a dependency) under `wrenchly.appearance`; web keeps it in memory.
+  - Resolves light or dark (System default follows `useColorScheme`).
+  - Calls `Appearance.setColorScheme('light' | 'dark' | 'auto')` so native alerts and pickers match.
+  - Sets the root window background with `expo-system-ui`, and the Android navigation bar button style with **`expo-navigation-bar`**. That's the only new package, an official Expo SDK module.
+  - Exposes `ready`. The root layout keeps the splash up until fonts, session **and** the saved theme are loaded, so there's no flash.
+- **Settings:** an **Appearance** radio group (Light, Dark, System default, each with an explanation, selected state shown by fill and a dot) in **More**. More is the settings hub every role can reach; garage settings is owner-only.
+- **Applied app-wide:**
+  - Text gains `muted` and `disabled`.
+  - Buttons get a real disabled style (`disabledBg` / `disabledFg`).
+  - Inputs use `inputBg`, `inputBorder` and `inputBorderFocus`, plus `keyboardAppearance` and `selectionColor`.
+  - Status chips and badges read the status maps; parts get **Low** and **Out** badges.
+  - The job tag text and plate warning use tokens.
+  - The dock and bottom action bars use `dockBg`; the tab bar uses `navBg`; the share bottom sheet uses `bgElevated` over `scrim`.
+  - **The voice recorder now follows the active theme.**
+  - Physical number plates keep their real-world colours in both themes, by design.
+- **`app.json`:** dark splash variant, and the `expo-navigation-bar` plugin with `enforceContrast: false`. Config plugins only take effect in a development or production build; in Expo Go, Android keeps its default contrast scrim.
+
+**Tests (all passing).** `src/theme/appearance.test.ts`, 10 tests:
+- Light, Dark and System default resolution; native override and bar icon style.
+- First launch defaults to System default; corrupt values fall back.
+- Persistence and restore across a simulated restart.
+- Immediate switching before the write completes.
+- Storage failure safety; unsubscribe; the option list.
+
+`src/theme/theme.test.ts`, 10 tests:
+- Token parity between the themes.
+- Status maps.
+- Per-theme measured contrast: all body text ≥ 4.5:1 on 7 surfaces; buttons, tag, semantic and status colours ≥ 4.5:1; UI borders ≥ 3:1.
+- Dock and navigation distinguishable.
+- No pure black.
+- **An audit that fails on any hex or rgba colour or `palette.*` use outside `src/theme`** (0 offenders).
+
+The contrast test caught a real problem: dark-mode tag secondary text was 3.87:1, now 5.82:1 (`#384049`).
+
+**Results.**
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | 0 errors |
+| `expo lint` | 0 problems |
+| `npm test` | 33 pass / 0 fail |
+| `expo-doctor` | 20/20 |
+| `expo export --platform android` | OK (Hermes 7.2 MB) |
+| Backend | Untouched |
+
+**Limits.** There's no React Native component renderer in the test setup, so "components render with both themes" is covered by token parity, contrast, the audit and typecheck, not by snapshot rendering.
+
+**Needs a physical device:**
+- Switching each option live and after an app restart.
+- With System default, flipping Android's dark theme while the app is open.
+- Status and navigation bar icon contrast with 3-button and gesture navigation (in a development build, for the plugin setting).
+- Keyboard appearance.
+- Alert dialogs.
+- All screens in both themes at 1.3× font scale.
+
 ### 2026-11-27: Home screen action dock and safe-area refinement (UI only)
 
 **Components traced.**

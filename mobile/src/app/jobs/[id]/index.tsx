@@ -152,23 +152,23 @@ export default function JobDetail() {
       <View style={{ backgroundColor: colors.bgTag, borderRadius: radius.tag, padding: space[4], gap: space[2] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
           <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 3, borderColor: colors.tagEdge, backgroundColor: colors.bgApp }} />
-          <Text variant="display" style={{ color: '#172026' }}>
+          <Text variant="display" style={{ color: colors.tagText }}>
             #{job.job_no}
           </Text>
-          {job.source === 'voice' ? <Mic size={18} color="#4D5B66" /> : null}
+          {job.source === 'voice' ? <Mic size={18} color={colors.tagTextSecondary} /> : null}
           <View style={{ flex: 1 }} />
           <StatusChip status={job.status} />
         </View>
         <RegPlate reg={job.vehicle.reg_no} size="md" ev={job.vehicle.is_ev} />
-        <Text variant="heading" style={{ color: '#172026' }}>
+        <Text variant="heading" style={{ color: colors.tagText }}>
           {[job.vehicle.model, job.customer.name].filter(Boolean).join(' · ')}
         </Text>
         {job.complaints ? (
-          <Text variant="body" style={{ color: '#4D5B66' }}>
+          <Text variant="body" style={{ color: colors.tagTextSecondary }}>
             “{job.complaints}”
           </Text>
         ) : null}
-        <Text variant="meta" style={{ color: '#4D5B66' }}>
+        <Text variant="meta" style={{ color: colors.tagTextSecondary }}>
           {job.assigned_to ? job.assigned_to.name : 'Not assigned'} · {relativeDay(job.created_at)} · {formatPhone(job.customer.phone)}
         </Text>
       </View>

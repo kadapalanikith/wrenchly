@@ -94,7 +94,7 @@ export default function Parts() {
                 <Text variant="body">{p.name}</Text>
                 <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}>
                   <Text variant="meta" color={p.low_stock ? 'warning' : 'secondary'}>{Number(p.stock_qty)} {p.unit}</Text>
-                  {p.low_stock ? <Badge tone="due" label="Low" /> : null}
+                  {Number(p.stock_qty) <= 0 && p.low_stock ? <Badge tone="out" label="Out" /> : p.low_stock ? <Badge tone="low" label="Low" /> : null}
                 </View>
               </View>
               {p.has_price ? <Text variant="money">{rupees(p.sale_price_paise)}</Text> : <Badge tone="missing" label="Set price" />}

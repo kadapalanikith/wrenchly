@@ -20,10 +20,13 @@ type BaseProps = {
 };
 
 type Look = { bg: string; bgPressed: string; fg: 'onPrimary' | 'action' | 'primary'; border?: string };
+type Fg = Look['fg'] | 'disabled';
 
 function BaseButton({ label, onPress, icon, loading, disabled, size: sz = 'lg', style, look, accessibilityHint, testID }: BaseProps & { look: Look }) {
   const { colors } = useTheme();
   const inactive = disabled || loading;
+  const disabledLook = !!disabled && !loading;
+  const fg: Fg = disabledLook ? 'disabled' : look.fg;
   return (
     <Pressable
       testID={testID}
@@ -38,15 +41,14 @@ function BaseButton({ label, onPress, icon, loading, disabled, size: sz = 'lg', 
       }}
       style={({ pressed }) => [
         styles.base,
-        { minHeight: sz === 'lg' ? size.button : size.buttonMd, backgroundColor: pressed ? look.bgPressed : look.bg },
-        look.border ? { borderWidth: 2, borderColor: look.border } : null,
-        inactive && !loading ? { opacity: 0.45 } : null,
+        { minHeight: sz === 'lg' ? size.button : size.buttonMd, backgroundColor: disabledLook ? (look.bg === 'transparent' ? 'transparent' : colors.disabledBg) : pressed ? look.bgPressed : look.bg },
+        look.border ? { borderWidth: 2, borderColor: disabledLook ? colors.disabledFg : look.border } : null,
         pressed ? { transform: [{ scale: 0.98 }] } : null,
         style,
       ]}>
       <View style={styles.row}>
         {loading ? <ActivityIndicator color={look.fg === 'onPrimary' ? colors.textOnPrimary : colors.primary} /> : icon}
-        <Text variant="label" color={look.fg}>
+        <Text variant="label" color={fg}>
           {label}
         </Text>
       </View>
@@ -56,7 +58,7 @@ function BaseButton({ label, onPress, icon, loading, disabled, size: sz = 'lg', 
 
 export function PrimaryButton(p: BaseProps) {
   const { colors } = useTheme();
-  return <BaseButton {...p} look={{ bg: colors.primary, bgPressed: colors.primaryPressed, fg: 'onPrimary' }} />;
+  return <BaseButton {...p} look={{ bg: colors.buttonPrimaryBg, bgPressed: colors.primaryPressed, fg: 'onPrimary' }} />;
 }
 
 export function SecondaryButton(p: BaseProps) {

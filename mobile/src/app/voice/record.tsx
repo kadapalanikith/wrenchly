@@ -13,10 +13,10 @@ import { Field } from '@/components/ui/Field';
 import { Banner, InlineError } from '@/components/ui/Feedback';
 import { Text } from '@/components/ui/Text';
 import { api, uploadAudio } from '@/lib/api';
-import { palette, size, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { size, space } from '@/theme/tokens';
 
 const MAX_S = 90;
-const c = palette.dark; // recorder is a focused, dark full-screen state (design/hifi Recording)
 
 // Smaller than HIGH_QUALITY: mono 16 kHz AAC is enough for speech-to-text and saves data.
 const PRESET = { ...RecordingPresets.HIGH_QUALITY, sampleRate: 16000, numberOfChannels: 1, bitRate: 32000, isMeteringEnabled: true };
@@ -25,6 +25,7 @@ type Phase = 'ready' | 'denied' | 'recording' | 'uploading' | 'typing';
 
 export default function Record() {
   const { jobId } = useLocalSearchParams<{ jobId?: string }>();
+  const { colors: c } = useTheme(); // follows the active theme (was forced dark)
   const recorder = useAudioRecorder(PRESET);
   const state = useAudioRecorderState(recorder, 100);
   const [phase, setPhase] = useState<Phase>('ready');
@@ -163,14 +164,14 @@ export default function Record() {
                   })}
                 </View>
                 <View style={{ width: 160, height: 160, alignItems: 'center', justifyContent: 'center' }}>
-                  <Animated.View style={[styles.ring, ringStyle]} />
+                  <Animated.View style={[styles.ring, { borderColor: c.primary }, ringStyle]} />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={phase === 'recording' ? 'Stop recording' : 'Start recording'}
                     disabled={phase === 'uploading'}
                     onPress={phase === 'recording' ? stop : start}
-                    style={({ pressed }) => [styles.mic, { opacity: pressed || phase === 'uploading' ? 0.8 : 1 }]}>
-                    {phase === 'recording' ? <Square size={40} color={c.bgApp} fill={c.bgApp} /> : <Mic size={48} color={c.bgApp} />}
+                    style={({ pressed }) => [styles.mic, { backgroundColor: c.buttonPrimaryBg, opacity: pressed || phase === 'uploading' ? 0.8 : 1 }]}>
+                    {phase === 'recording' ? <Square size={40} color={c.textOnPrimary} fill={c.textOnPrimary} /> : <Mic size={48} color={c.textOnPrimary} />}
                   </Pressable>
                 </View>
                 <Text variant="heading" style={{ color: c.textPrimary }}>
@@ -193,6 +194,6 @@ const styles = StyleSheet.create({
   topBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: space[2] },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[5] },
   levels: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 64 },
-  ring: { position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 3, borderColor: c.primary },
-  mic: { width: size.micLg, height: size.micLg, borderRadius: size.micLg / 2, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 3 },
+  mic: { width: size.micLg, height: size.micLg, borderRadius: size.micLg / 2, alignItems: 'center', justifyContent: 'center' },
 });

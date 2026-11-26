@@ -97,7 +97,7 @@ export default function BillDetail() {
           </View>
         ))}
         {inv.discount_paise ? <Text variant="meta" color="secondary">Includes discount of {rupees(inv.discount_paise)}</Text> : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 2, borderTopColor: '#172026', paddingTop: space[2] }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', borderTopWidth: 2, borderTopColor: colors.totalRule, paddingTop: space[2] }}>
           <Text variant="heading">Total</Text>
           <Money paise={inv.total_paise} size="lg" tone={inv.status === 'void' ? 'void' : undefined} />
         </View>
