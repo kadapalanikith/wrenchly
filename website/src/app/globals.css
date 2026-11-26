@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/*
+ * Wrenchly website tokens. Brand foundation: design-system/tokens.json (Tag & Plate).
+ * Theme: [data-theme] set before paint by the inline script in layout.tsx.
+ * No attribute means "system", handled by the media query, which also works without JS.
+ */
+:root {
+  --bg: #eef0ec; /* concrete */
+  --bg-deep: #e3e6e1;
+  --surface: #ffffff;
+  --surface-2: #f6f7f5;
+  --ink: #172026;
+  --ink-2: #4d5b66;
+  --ink-3: #5e6b75;
+  --line: #c9d0d4;
+  --line-strong: #7a8791;
+  --teal: #0b6466;
+  --teal-press: #084c4e;
+  --teal-tint: #e3f1f0;
+  --on-teal: #ffffff;
+  --manila: #ebd39a;
+  --manila-edge: #c9a65a;
+  --tag-ink: #172026;
+  --tag-ink-2: #4d5b66;
+  --ok: #165c2d;
+  --ok-bg: #e6f4ea;
+  --warn: #7a3e00;
+  --warn-bg: #fff1d6;
+  --info: #1f5fbf;
+  --info-bg: #e4edfb;
+  --danger: #8f1c13;
+  --danger-bg: #fdecea;
+  --grid: rgba(23, 32, 38, 0.06);
+  --phone-body: #172026;
+  --phone-screen: #eef0ec;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1519; /* deep charcoal, not black */
+  --bg-deep: #0b1013;
+  --surface: #182127;
+  --surface-2: #141c21;
+  --ink: #f2f1ec; /* warm white */
+  --ink-2: #a3b0b8;
+  --ink-3: #8e9ba3;
+  --line: #26323a;
+  --line-strong: #5e6b74;
+  --teal: #4fc2ba;
+  --teal-press: #7ad6cf;
+  --teal-tint: #12302f;
+  --on-teal: #0f1519;
+  --manila: #d9be7e;
+  --manila-edge: #a88b4c;
+  --tag-ink: #172026;
+  --tag-ink-2: #384049;
+  --ok: #6ccb8a;
+  --ok-bg: #12291a;
+  --warn: #f0a848;
+  --warn-bg: #33230c;
+  --info: #8db4f5;
+  --info-bg: #142338;
+  --danger: #ff8a7a;
+  --danger-bg: #3a1714;
+  --grid: rgba(242, 241, 236, 0.05);
+  --phone-body: #05080a;
+  --phone-screen: #0f1519;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1519;
+    --bg-deep: #0b1013;
+    --surface: #182127;
+    --surface-2: #141c21;
+    --ink: #f2f1ec;
+    --ink-2: #a3b0b8;
+    --ink-3: #8e9ba3;
+    --line: #26323a;
+    --line-strong: #5e6b74;
+    --teal: #4fc2ba;
+    --teal-press: #7ad6cf;
+    --teal-tint: #12302f;
+    --on-teal: #0f1519;
+    --manila: #d9be7e;
+    --manila-edge: #a88b4c;
+    --tag-ink: #172026;
+    --tag-ink-2: #384049;
+    --ok: #6ccb8a;
+    --ok-bg: #12291a;
+    --warn: #f0a848;
+    --warn-bg: #33230c;
+    --info: #8db4f5;
+    --info-bg: #142338;
+    --danger: #ff8a7a;
+    --danger-bg: #3a1714;
+    --grid: rgba(242, 241, 236, 0.05);
+    --phone-body: #05080a;
+    --phone-screen: #0f1519;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-teal: var(--teal);
+  --color-teal-press: var(--teal-press);
+  --color-teal-tint: var(--teal-tint);
+  --color-on-teal: var(--on-teal);
+  --color-manila: var(--manila);
+  --color-manila-edge: var(--manila-edge);
+  --color-tag-ink: var(--tag-ink);
+  --color-tag-ink-2: var(--tag-ink-2);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-phone-body: var(--phone-body);
+  --color-phone-screen: var(--phone-screen);
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-data: var(--font-barlow-semi), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-hind), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-hind), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Section anchors clear the sticky navigation. */
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Blueprint grid: static, decorative, faint. */
+.blueprint {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Hero entrance (CSS only: no JS on the critical path) ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes phone-in {
+  from {
+    opacity: 0;
+    transform: translateY(48px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0, 0, 1) both;
+}
+.phone-in {
+  animation: phone-in 1s cubic-bezier(0.2, 0, 0, 1) 0.35s both;
+}
+.tag-in {
+  animation: tag-in 0.7s cubic-bezier(0.2, 0, 0, 1) both;
+}
+.nudge {
+  animation: nudge 2.4s ease-in-out 2s 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise,
+  .phone-in,
+  .tag-in,
+  .nudge {
+    animation: none !important;
+  }
+  .phone-in {
+    transform: rotate(-2deg);
+  }
+}

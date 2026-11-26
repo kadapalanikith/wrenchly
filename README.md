@@ -30,12 +30,20 @@ cp .env.example .env.local      # EXPO_PUBLIC_API_URL (10.0.2.2 for the Android 
 npx expo start                  # then press "a" for Android
 ```
 
+```bash
+# 4. Marketing website (independent Next.js app)
+cd website
+npm install
+npm run dev                     # http://localhost:3000 (see website/README.md for env vars)
+```
+
 **Tests**
 
 ```bash
 cd backend && .venv/Scripts/python -m pytest -q          # 30 tests against real Postgres
 cd backend && .venv/Scripts/python scripts/smoke_e2e.py   # live API end-to-end (server must be running)
 cd mobile  && npm run typecheck && npx expo lint && npm test
+cd website && npm run typecheck && npm run lint && npm test && npm run build
 ```
 
 ## Repository layout
@@ -52,6 +60,9 @@ mobile/           Expo SDK 58 / React Native / TypeScript / Expo Router
   src/components  ui/ primitives + domain (RegPlate, JobTag, PlateKeypad, ShareComposer)
   src/theme       design tokens (Tag & Plate) and theme provider
   src/lib         API client, session, formatting/validation helpers
+website/          marketing site: Next.js 16 / React 19 / Tailwind 4 / Motion (independent of mobile and backend)
+  src/app         page, metadata, sitemap, robots, OG image, /api/early-access (configurable lead webhook)
+  src/components  hero, sections, product screen renderings, showcase, workflow, navigation
 docs/             product and engineering foundation, implementation status
 design-system/    visual system (tokens, components, motion, accessibility)
 design/           screen specs, voice flow, hi-fi frames
