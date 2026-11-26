@@ -41,7 +41,8 @@
           "microphonePermission": "Wrenchly uses the microphone to record job notes you speak.",
           "enableBackgroundRecording": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
