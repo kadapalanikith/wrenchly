@@ -188,7 +188,8 @@ Notes:
 
 - Branch: `feat/mvp-implementation`, branched from `design/foundation`. `main` is untouched.
 - Commits: the backend milestone (`6d2cc1d`), then the mobile app, docs and fixes (see `git log --oneline`).
-- **Not pushed.** The `gh` CLI isn't installed and no push was attempted. To push: `git push -u origin main design/foundation feat/mvp-implementation`.
+- **Pushed:** `feat/mvp-implementation` → `origin/feat/mvp-implementation` (existing Git Credential Manager login, non-interactive). Its history includes the design and foundation commits.
+- **Not pushed:** the `main` and `design/foundation` branches. No PR was opened and nothing was merged.
 - No uncommitted changes after the final commit. `.env`, `node_modules`, `dist`, `.venv` and `var/` are ignored.
 
 ## H. Next priorities
