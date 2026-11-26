@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice job — check before saving</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&amp;family=Hind:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#0B6466}a:hover{color:#084C4E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF0EC; font-family: Hind, sans-serif; color: #172026; display: flex; flex-direction: column; overflow: hidden">
+  <header style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 8px 8px 0">
+    <button aria-label="Back" style="width: 48px; height: 48px; border: 0; background: transparent; color: #172026; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+    </button>
+    <span style="font-size: 22px; line-height: 30px; font-weight: 600">Check before saving</span>
+  </header>
+
+  <div style="flex: 1; overflow: hidden; padding: 8px 16px 0; display: flex; flex-direction: column; gap: 14px">
+    <button aria-expanded="false" style="min-height: 48px; border: 1px solid #C9D0D4; border-radius: 10px; background: #FFFFFF; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; color: #172026">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6466" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">What we heard</span><span style="font-size: 14px; color: #4D5B66">"AP 39 AB 1234, Classic 350. Engine oil change chesam, brake shoe…"</span></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+
+    <section aria-labelledby="g-bike" style="display: flex; flex-direction: column; gap: 6px">
+      <span id="g-bike" style="font-size: 16px; font-weight: 600; color: #4D5B66">Bike</span>
+      <div style="background: #FFFFFF; border-radius: 10px; border: 1px solid #C9D0D4; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <div role="img" aria-label="Plate AP 39 AB 1234" style="display: flex; align-items: stretch; border: 2px solid #111111; border-radius: 4px; background: #FFFFFF; overflow: hidden; height: 32px">
+            <div style="width: 14px; background: #1D4E9E; color: #FFFFFF; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 7px">IND</div>
+            <div style="padding: 0 10px; display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.5px; color: #111111">AP 39 AB 1234</div>
+          </div>
+          <span style="display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 6px; background: #E3F1F0; color: #0B6466; font-size: 14px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>Heard</span>
+        </div>
+        <span style="font-size: 18px; font-weight: 600">Royal Enfield Classic 350</span>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #165C2D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>Matches Ravi Kumar's bike, serviced 12 Aug</span>
+        <button style="min-height: 48px; border: 2px dashed #7A3E00; border-radius: 6px; background: #FFF1D6; color: #7A3E00; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 16px">
+          <span>Odometer km</span><span style="font-weight: 600">Not mentioned · add</span>
+        </button>
+      </div>
+    </section>
+
+    <section aria-labelledby="g-work" style="display: flex; flex-direction: column; gap: 6px">
+      <span id="g-work" style="font-size: 16px; font-weight: 600; color: #4D5B66">Work done</span>
+      <div style="background: #FFFFFF; border-radius: 10px; border: 1px solid #C9D0D4; display: flex; flex-direction: column">
+        <button style="min-height: 64px; border: 0; border-bottom: 1px solid #C9D0D4; background: transparent; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; color: #172026">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600">Engine oil</span><span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #4D5B66"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>Parts list price · 1 litre</span></span>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 19px">₹420</span>
+        </button>
+        <button style="min-height: 64px; border: 0; border-bottom: 1px solid #C9D0D4; background: transparent; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; color: #172026">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600">Brake shoe, front</span><span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #4D5B66"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>Parts list price · heard "brake shoe"</span></span>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 19px">₹350</span>
+        </button>
+        <button style="min-height: 64px; border: 0; border-bottom: 1px solid #C9D0D4; background: #FFF1D6; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; color: #172026">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600">Chain adjustment</span><span style="font-size: 14px; color: #7A3E00">Price not mentioned</span></span>
+          <span style="height: 36px; padding: 0 12px; border: 2px dashed #7A3E00; border-radius: 6px; display: flex; align-items: center; font-size: 15px; font-weight: 600; color: #7A3E00">Add ₹</span>
+        </button>
+        <button style="min-height: 64px; border: 0; background: transparent; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; color: #172026">
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600">Labour</span><span style="display: flex; align-items: center; gap: 4px; font-size: 14px; color: #0B6466"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>Heard "labour 500 rupees"</span></span>
+          <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 19px">₹500</span>
+        </button>
+      </div>
+      <button style="height: 48px; border: 0; background: transparent; color: #0B6466; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 6px; padding: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add work
+      </button>
+    </section>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">Estimate</span><span style="font-size: 14px; color: #4D5B66">Priced items only, 1 without price</span></span>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums">₹1,270</span>
+    </div>
+  </div>
+
+  <footer style="background: #FFFFFF; border-top: 1px solid #C9D0D4; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #4D5B66; text-align: center">Nothing is saved until you tap Save job card</span>
+    <div style="display: flex; gap: 12px">
+      <button style="height: 56px; padding: 0 18px; border-radius: 10px; border: 2px solid #C9D0D4; background: #FFFFFF; color: #172026; font-size: 16px; font-weight: 600">Discard</button>
+      <button style="flex: 1; height: 56px; border-radius: 10px; border: 0; background: #0B6466; color: #FFFFFF; font-size: 17px; font-weight: 600">Save job card</button>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

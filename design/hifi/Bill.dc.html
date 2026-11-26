@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bill for job 42</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&amp;family=Hind:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+a{color:#0B6466}a:hover{color:#084C4E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF0EC; font-family: Hind, sans-serif; color: #172026; display: flex; flex-direction: column; overflow: hidden">
+  <header style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 8px 8px 0">
+    <button aria-label="Back" style="width: 48px; height: 48px; border: 0; background: transparent; color: #172026; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+    </button>
+    <span style="font-size: 22px; line-height: 30px; font-weight: 600">Bill for job #42</span>
+  </header>
+
+  <section style="padding: 4px 16px 0; display: flex; align-items: center; gap: 10px">
+    <div role="img" aria-label="Plate AP 39 AB 1234" style="display: flex; align-items: stretch; border: 2px solid #111111; border-radius: 4px; background: #FFFFFF; overflow: hidden; height: 30px">
+      <div style="width: 12px; background: #1D4E9E"></div>
+      <div style="padding: 0 8px; display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 18px; color: #111111">AP 39 AB 1234</div>
+    </div>
+    <span style="font-size: 16px; color: #4D5B66">Ravi Kumar</span>
+  </section>
+
+  <section style="margin: 14px 16px 0; background: #FFFFFF; border: 1px solid #C9D0D4; border-radius: 10px; padding: 6px 16px 14px; display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid #C9D0D4">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 17px">Engine oil</span><span style="font-size: 14px; color: #4D5B66">1 × ₹420</span></span>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 19px">₹420</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid #C9D0D4">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 17px">Brake shoe, front</span><span style="font-size: 14px; color: #4D5B66">1 × ₹350</span></span>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 19px">₹350</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid #C9D0D4">
+      <span style="font-size: 17px">Labour</span>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 19px">₹500</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; font-size: 16px; color: #4D5B66">
+      <span>Subtotal</span><span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 18px; color: #172026">₹1,270</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px">
+      <label for="disc" style="font-size: 16px; color: #4D5B66">Discount</label>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div role="group" aria-label="Discount type" style="display: flex; border: 1px solid #7A8791; border-radius: 6px; overflow: hidden">
+          <button aria-pressed="true" style="width: 44px; height: 44px; border: 0; background: #E3F1F0; color: #0B6466; font-size: 16px; font-weight: 600">₹</button>
+          <button aria-pressed="false" style="width: 44px; height: 44px; border: 0; border-left: 1px solid #7A8791; background: #FFFFFF; color: #4D5B66; font-size: 16px; font-weight: 600">%</button>
+        </div>
+        <input id="disc" value="70" inputmode="numeric" style="width: 80px; height: 44px; box-sizing: border-box; border: 1px solid #7A8791; border-radius: 6px; padding: 0 10px; font-size: 18px; text-align: right; color: #172026">
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 2px solid #172026">
+      <span style="font-size: 18px; font-weight: 600">Total</span>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 34px; line-height: 38px; font-variant-numeric: tabular-nums">₹1,200</span>
+    </div>
+    <span style="font-size: 14px; color: #4D5B66">Bill of supply. GST is off for this garage.</span>
+  </section>
+
+  <section style="margin: 14px 16px 0; background: #FFFFFF; border: 1px solid #C9D0D4; border-radius: 10px; min-height: 64px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+    <span style="width: 36px; height: 36px; border-radius: 999px; background: #E3F1F0; color: #0B6466; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>
+    <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">Next service reminder</span><span style="font-size: 14px; color: #4D5B66">24 Feb, 90 days after oil change</span></span>
+    <button style="height: 48px; padding: 0 8px; border: 0; background: transparent; color: #0B6466; font-size: 16px; font-weight: 600">Change</button>
+  </section>
+
+  <div style="flex: 1"></div>
+
+  <footer style="background: #FFFFFF; border-top: 1px solid #C9D0D4; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #4D5B66; text-align: center">Bill number is given when you create it. Needs internet.</span>
+    <button style="height: 56px; border-radius: 10px; border: 0; background: #0B6466; color: #FFFFFF; font-size: 17px; font-weight: 600">Create bill for ₹1,200</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

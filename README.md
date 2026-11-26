@@ -18,6 +18,16 @@ Wrenchly is a mobile-first, voice-first garage management app for independent tw
 | 06 | [Mobile app](docs/06-mobile-app.md) | Expo stack, folder structure, screen list, garage-floor UX rules |
 | 07 | [Roadmap & costs](docs/07-roadmap-and-costs.md) | Milestones with gates, infra/API/AI costs in INR, unit economics, risks |
 
+### Design (proposal v0.1)
+
+| Document | What's inside |
+|---|---|
+| [design-system/MASTER.md](design-system/MASTER.md) | Visual direction ("Tag & Plate"), principles, tooling status; links to colours, type, spacing, components, motion, accessibility, `tokens.json` |
+| [design/SCREENS.md](design/SCREENS.md) | Navigation model, per-screen specs and wireframes for the 10 priority workflows |
+| [design/VOICE-FLOW.md](design/VOICE-FLOW.md) | Voice intake state machine, review screen rules, failure handling |
+| [design/IMPLEMENTATION-PLAN.md](design/IMPLEMENTATION-PLAN.md) | Design-to-code plan mapped to milestones |
+| [design/hifi/](design/hifi/) | Source of the high-fidelity frames (Design canvas `.dc.html` files): Home, New job, Recording, Voice review, Job detail, Bill, tokens sheet |
+
 ## Planned stack
 
 - **Mobile:** React Native + Expo + TypeScript (Android first)

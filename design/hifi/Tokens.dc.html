@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system — Tag and Plate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&amp;family=Hind:wght@400;500;600&amp;family=Hind+Guntur:wght@400;600&amp;family=Hind+Madurai:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6466}a:hover{color:#084C4E}
+</style>
+</helmet>
+<div style="width: 1200px; height: 760px; box-sizing: border-box; background: #FFFFFF; font-family: Hind, sans-serif; color: #172026; padding: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px">
+  <section style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 22px; font-weight: 600">Colour</h2>
+    <sc-for list="{{swatches}}" as="s" hint-placeholder-count="10">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="width: 44px; height: 44px; border-radius: 6px; border: 1px solid #C9D0D4; background: {{s.hex}}"></span>
+        <span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">{{s.name}}</span><span style="font-size: 14px; color: #4D5B66">{{s.hex}} · {{s.role}}</span></span>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 22px; font-weight: 600">Type</h2>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 34px; line-height: 40px">#42 · ₹1,23,456</span>
+      <span style="font-size: 14px; color: #4D5B66">Barlow Semi Condensed: plates, job numbers, money</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 22px; line-height: 30px; font-weight: 600">Check before saving</span>
+      <span style="font-size: 16px; line-height: 24px">Nothing is saved until you tap Save job card.</span>
+      <span style="font-size: 14px; color: #4D5B66">Hind: titles 22, body 16 (minimum), meta 14</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-family: 'Hind Guntur', sans-serif; font-size: 18px; line-height: 32px">బ్రేక్ షూ మార్చాం, ఆయిల్ చేంజ్</span>
+      <span style="font-family: 'Hind Madurai', sans-serif; font-size: 18px; line-height: 32px">பிரேக் ஷூ மாற்றப்பட்டது</span>
+      <span style="font-size: 18px; line-height: 32px">ब्रेक शू बदला, ऑयल चेंज</span>
+      <span style="font-size: 14px; color: #4D5B66">One family across scripts: Hind Guntur, Hind Madurai, Hind (Devanagari). Line height ×1.15 for Indic.</span>
+    </div>
+
+    <h2 style="margin: 12px 0 0; font-size: 22px; font-weight: 600">Plates</h2>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap">
+      <div role="img" aria-label="Private plate" style="display: flex; align-items: stretch; border: 2px solid #111111; border-radius: 4px; background: #FFFFFF; overflow: hidden; height: 34px">
+        <div style="width: 14px; background: #1D4E9E; color: #FFFFFF; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 7px">IND</div>
+        <div style="padding: 0 10px; display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 22px; color: #111111">TS 09 EX 4471</div>
+      </div>
+      <div role="img" aria-label="EV plate" style="display: flex; align-items: stretch; border: 2px solid #111111; border-radius: 4px; background: #1F7A3F; overflow: hidden; height: 34px">
+        <div style="width: 14px; background: #1D4E9E; color: #FFFFFF; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 7px">IND</div>
+        <div style="padding: 0 10px; display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 22px; color: #FFFFFF">22 BH 6517 A</div>
+      </div>
+      <div role="img" aria-label="Unverified plate format" style="display: flex; align-items: stretch; border: 2px dashed #7A3E00; border-radius: 4px; background: #FFFFFF; overflow: hidden; height: 34px">
+        <div style="width: 14px; background: #1D4E9E"></div>
+        <div style="padding: 0 10px; display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 22px; color: #111111">AP 3 1234</div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 22px; font-weight: 600">Job tag</h2>
+    <div style="background: #EBD39A; border-radius: 8px; padding: 14px 16px; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 999px; background: #FFFFFF; border: 3px solid #C9A65A"></span>
+        <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 32px">#43</span>
+        <span style="margin-left: auto; margin-right: 18px; height: 28px; padding: 0 10px; border-radius: 6px; background: #E6F4EA; color: #165C2D; font-size: 14px; font-weight: 600; display: flex; align-items: center">Ready</span>
+      </div>
+      <span style="font-size: 16px; font-weight: 600">Activa 6G · Lakshmi P.</span>
+      <span style="font-size: 14px; color: #4D5B66">"Self start not working"</span>
+    </div>
+
+    <h2 style="margin: 8px 0 0; font-size: 22px; font-weight: 600">Status</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <span style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #7A8791; color: #172026; font-size: 14px; font-weight: 600; display: flex; align-items: center">Waiting</span>
+      <span style="height: 30px; padding: 0 10px; border-radius: 6px; background: #E4EDFB; color: #1F5FBF; font-size: 14px; font-weight: 600; display: flex; align-items: center">Working</span>
+      <span style="height: 30px; padding: 0 10px; border-radius: 6px; background: #E6F4EA; color: #165C2D; font-size: 14px; font-weight: 600; display: flex; align-items: center">Ready</span>
+      <span style="height: 30px; padding: 0 10px; border-radius: 6px; background: #C9D0D4; color: #172026; font-size: 14px; font-weight: 600; display: flex; align-items: center">Delivered</span>
+      <span style="height: 30px; padding: 0 10px; border-radius: 6px; background: #FFF1D6; color: #7A3E00; font-size: 14px; font-weight: 600; display: flex; align-items: center">Due ₹500</span>
+    </div>
+
+    <h2 style="margin: 8px 0 0; font-size: 22px; font-weight: 600">Where a value came from</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="align-self: flex-start; height: 30px; padding: 0 10px; border-radius: 6px; background: #E3F1F0; color: #0B6466; font-size: 14px; font-weight: 600; display: flex; align-items: center">Heard "labour 500 rupees"</span>
+      <span style="align-self: flex-start; height: 30px; padding: 0 10px; border-radius: 6px; background: #EEF0EC; color: #4D5B66; font-size: 14px; font-weight: 600; display: flex; align-items: center">Parts list price</span>
+      <span style="align-self: flex-start; height: 30px; padding: 0 10px; border-radius: 6px; border: 2px dashed #7A3E00; background: #FFF1D6; color: #7A3E00; font-size: 14px; font-weight: 600; display: flex; align-items: center">Not mentioned · add</span>
+      <span style="align-self: flex-start; height: 30px; padding: 0 10px; border-radius: 6px; border: 2px solid #7A3E00; background: #FFF1D6; color: #7A3E00; font-size: 14px; font-weight: 600; display: flex; align-items: center">Check this</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return { swatches: [
+{ name: 'Ink 900', hex: '#172026', role: 'text' },
+{ name: 'Steel 600', hex: '#4D5B66', role: 'secondary text' },
+{ name: 'Concrete 50', hex: '#EEF0EC', role: 'app background' },
+{ name: 'Peacock 700', hex: '#0B6466', role: 'action, mic' },
+{ name: 'Peacock 50', hex: '#E3F1F0', role: 'selected, heard' },
+{ name: 'Manila 300', hex: '#EBD39A', role: 'job tag' },
+{ name: 'Success', hex: '#165C2D', role: 'ready, paid' },
+{ name: 'Warning', hex: '#7A3E00', role: 'needs you, due' },
+{ name: 'Danger', hex: '#B42318', role: 'errors, void' },
+{ name: 'Info', hex: '#1F5FBF', role: 'working' }
+] };
+}
+}
+</script>
+</body>
+</html>

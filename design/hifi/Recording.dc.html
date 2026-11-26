@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice job — recording</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&amp;family=Hind:wght@400;500;600&amp;family=Hind+Guntur:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:#4FC2BA}a:hover{color:#7AD6CF}
+@keyframes wr-pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion: reduce){.wr-ring{animation:none!important;opacity:.4}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #172026; font-family: Hind, sans-serif; color: #E8ECEA; display: flex; flex-direction: column; overflow: hidden">
+  <header style="height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0 4px">
+    <button style="height: 48px; padding: 0 12px; border: 0; background: transparent; color: #E8ECEA; display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>Cancel
+    </button>
+    <button aria-label="Voice language, Telugu and English. Change" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #5E6B74; background: #182127; color: #E8ECEA; display: flex; align-items: center; gap: 6px; font-size: 15px">
+      <span style="font-family: 'Hind Guntur', Hind, sans-serif">తెలుగు</span> + English
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+  </header>
+
+  <section style="padding: 24px 24px 0; display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 14px; line-height: 20px; color: #A3B0B8">Say the bike number, model and the work done</span>
+    <span style="font-size: 16px; line-height: 24px; color: #A3B0B8">"AP 39 AB 1234, Classic 350, engine oil change, brake shoe, labour 500"</span>
+  </section>
+
+  <section aria-live="polite" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px">
+    <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 56px; line-height: 60px; font-variant-numeric: tabular-nums">0:23</span>
+    <div aria-hidden="true" style="display: flex; align-items: center; gap: 8px; height: 64px">
+      <span style="width: 10px; height: 18px; border-radius: 999px; background: #4FC2BA"></span>
+      <span style="width: 10px; height: 38px; border-radius: 999px; background: #4FC2BA"></span>
+      <span style="width: 10px; height: 60px; border-radius: 999px; background: #4FC2BA"></span>
+      <span style="width: 10px; height: 44px; border-radius: 999px; background: #4FC2BA"></span>
+      <span style="width: 10px; height: 26px; border-radius: 999px; background: #4FC2BA"></span>
+      <span style="width: 10px; height: 34px; border-radius: 999px; background: #4FC2BA"></span>
+      <span style="width: 10px; height: 14px; border-radius: 999px; background: #4FC2BA"></span>
+    </div>
+    <div style="position: relative; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center">
+      <span class="wr-ring" aria-hidden="true" style="position: absolute; inset: 20px; border-radius: 999px; border: 3px solid #4FC2BA; animation: wr-pulse 1.2s ease-out infinite"></span>
+      <button aria-label="Stop recording" style="position: relative; width: 120px; height: 120px; border-radius: 999px; border: 0; background: #4FC2BA; color: #0F1519; display: flex; align-items: center; justify-content: center">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+      </button>
+    </div>
+    <span style="font-size: 18px; font-weight: 600">Tap to finish</span>
+  </section>
+
+  <section style="margin: 0 16px 24px; padding: 12px 16px; border-radius: 10px; background: #182127; display: flex; align-items: center; gap: 10px; color: #A3B0B8; font-size: 15px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+    Saved on this phone as you speak. Stops by itself at 1:30.
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
